@@ -7,6 +7,9 @@ const T = {
   activo: false,
   listo: false,
   voz: localStorage.getItem("trad-voz") === "1",
+  cual: localStorage.getItem("trad-voz-cual") || "M4",
+  frases: new Map(),      // nº de frase -> { visto, wav }
+  sonando: null,
   video: null,
   pista: null,
   flujo: "",
@@ -39,6 +42,7 @@ function recibir(m) {
     pintar();
     return T.avisar(m.texto);
   }
+  if (m.nota) return T.avisar(m.nota);
   if (m.estado) {
     if (m.estado === "parado" || m.estado === "error") {
       T.activo = false;
@@ -55,6 +59,14 @@ function recibir(m) {
   const v = T.video;
   if (!T.activo || !v || !document.body.contains(v) || String(m.flujo) !== flujoDe(v)) return;
 
+  if (m.wav) {
+    const f = T.frases.get(m.frase);
+    if (!f) return;
+    f.wav = m.wav;
+    // Llegó con el subtítulo ya en pantalla: aún vale si acaba de salir.
+    if (f.visto && Date.now() - f.visto < 2500) decir(v, m.frase);
+    return;
+  }
   // Chromium desactiva la pista por su cuenta al cargar otra fuente (reconexión,
   // salto en un VOD), y con ella desactivada `cues` es null.
   T.pista.mode = "showing";
@@ -78,12 +90,19 @@ function recibir(m) {
 
   const cue = new VTTCue(ini, fin, m.texto);
   cue.line = -3;
-  cue.addEventListener("enter", () => decir(v, m.texto));
+  T.frases.set(m.frase, { visto: 0, wav: null });
+  cue.addEventListener("enter", () => {
+    const f = T.frases.get(m.frase);
+    if (!f) return;
+    f.visto = Date.now();
+    if (f.wav) decir(v, m.frase);
+  });
   T.pista.addCue(cue);
 }
 
 function limpiar() {
-  speechSynthesis.cancel();
+  callar();
+  T.frases.clear();
   if (!T.pista) return;
   if (T.pista.mode === "disabled") T.pista.mode = "hidden";   // si no, no deja ver ni borrar
   for (const c of [...(T.pista.cues || [])]) T.pista.removeCue(c);
@@ -91,18 +110,37 @@ function limpiar() {
 
 // ----------------------------------------------------------------- voz
 
-function decir(video, texto) {
+// El audio lo genera traductor.py (Supertonic) y llega antes que su subtítulo.
+let siguiente = null;
+
+function decir(video, n) {
   if (!T.voz || !T.activo || video.paused) return;
-  // Más vale perder una frase que ir comentando la jugada anterior.
-  if (speechSynthesis.pending) speechSynthesis.cancel();
-  const voces = speechSynthesis.getVoices();
-  const frase = new SpeechSynthesisUtterance(texto);
-  frase.voice = voces.find((v) => v.lang === "es-ES") || voces.find((v) => v.lang.startsWith("es")) || null;
-  frase.lang = "es-ES";
-  frase.rate = 1.2;
-  frase.onstart = () => bajar(video);
-  frase.onend = frase.onerror = () => { if (!speechSynthesis.pending) subir(video); };
-  speechSynthesis.speak(frase);
+  // Más vale perder una frase que ir comentando la jugada anterior: en espera
+  // solo se guarda la última.
+  if (T.sonando) { siguiente = n; return; }
+  const f = T.frases.get(n);
+  T.frases.delete(n);
+  if (!f || !f.wav) return;
+  const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.wav), (c) => c.charCodeAt(0))], { type: "audio/wav" }));
+  const audio = new Audio(url);
+  T.sonando = audio;
+  bajar(video);
+  audio.onended = audio.onerror = () => {
+    URL.revokeObjectURL(url);
+    if (T.sonando !== audio) return;
+    T.sonando = null;
+    const s = siguiente;
+    siguiente = null;
+    if (s != null) decir(video, s);
+    if (!T.sonando) subir(video);
+  };
+  audio.play().catch(() => audio.onerror());
+}
+
+function callar() {
+  siguiente = null;
+  if (T.sonando) { const a = T.sonando; T.sonando = null; a.pause(); }
+  if (T.video) subir(T.video);
 }
 
 function bajar(video) {
@@ -128,7 +166,7 @@ export const volumenElegido = (video) =>
 
 function pintar(cargando = false) {
   if (!T.botones) return;
-  const { sub, voz } = T.botones;
+  const { sub, voz, cual } = T.botones;
   sub.classList.toggle("on", T.activo);
   sub.classList.toggle("cargando", cargando);
   sub.setAttribute("aria-pressed", String(T.activo));
@@ -138,6 +176,7 @@ function pintar(cargando = false) {
     : "Traducir";
   sub.title = inst ? inst.texto : "Subtítulos en español de lo que dice (c)";
   voz.hidden = !T.activo;
+  cual.hidden = !T.activo || !T.voz;
   voz.classList.toggle("on", T.voz);
   voz.setAttribute("aria-pressed", String(T.voz));
 }
@@ -163,10 +202,13 @@ export async function alternarTraduccion() {
   }
 }
 
+const mandarVoz = () => PLATFORM.vozTraduccion(T.voz ? T.cual : null);
+
 function alternarVoz() {
   T.voz = !T.voz;
   localStorage.setItem("trad-voz", T.voz ? "1" : "0");
-  if (!T.voz) { speechSynthesis.cancel(); subir(T.video); }
+  if (!T.voz) callar();
+  mandarVoz();
   pintar();
 }
 
@@ -179,14 +221,14 @@ export async function montarTraduccion(video, bar, antesDe) {
   if (!document.body.contains(video)) return;
 
   if (T.video !== video) {
-    speechSynthesis.cancel();
+    callar();
     T.video = video;
     T.pista = video.addTextTrack("subtitles", "Español (traducción)", "es");
     T.pista.mode = "showing";
     // Reconexión, otra calidad o un salto en un VOD: el reloj vuelve a cero.
     video.addEventListener("loadstart", () => { if (T.video === video) limpiar(); });
-    video.addEventListener("seeking", () => speechSynthesis.cancel());
-    video.addEventListener("pause", () => speechSynthesis.cancel());
+    video.addEventListener("seeking", callar);
+    video.addEventListener("pause", callar);
   }
 
   const boton = (texto, titulo, fn) => {
@@ -203,6 +245,21 @@ export async function montarTraduccion(video, bar, antesDe) {
     voz: boton("Voz", "Leer la traducción en voz alta", alternarVoz)
   };
   bar.insertBefore(T.botones.sub, antesDe && antesDe.parentNode === bar ? antesDe : null);
-  T.botones.sub.after(T.botones.voz);
+  const cual = document.createElement("select");
+  cual.className = "select";
+  cual.title = "Voz que lee la traducción";
+  cual.setAttribute("aria-label", cual.title);
+  for (const [sexo, nombre] of [["M", "Hombre"], ["F", "Mujer"]]) {
+    for (let i = 1; i <= 5; i++) cual.append(new Option(`${nombre} ${i}`, sexo + i));
+  }
+  cual.value = T.cual;
+  cual.addEventListener("change", () => {
+    T.cual = cual.value;
+    localStorage.setItem("trad-voz-cual", T.cual);
+    mandarVoz();
+  });
+  T.botones.cual = cual;
+  T.botones.sub.after(T.botones.voz, cual);
+  mandarVoz();
   pintar(T.activo && !T.listo);
 }

@@ -7,6 +7,7 @@
 
 const { app } = require("electron");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
 const instalador = require("./instalador");
@@ -18,6 +19,7 @@ let avisar = () => {};
 let proceso = null;
 let grifo = null;        // audio del stream que se está viendo
 let activo = false;
+let voz = null;          // "M1", "F2"… o null si no se lee en alto
 
 // También mientras se instala: así, al terminar, el directo abierto ya tiene audio.
 const disponible = () => instalador.estado().visible;
@@ -85,6 +87,9 @@ function lanzar() {
     env: { ...process.env, ...env, PYTHONUTF8: "1", HF_HUB_DISABLE_SYMLINKS_WARNING: "1" }
   });
   proceso = p;
+  enviar({ voz });
+  // Que nunca le quite CPU al juego ni al vídeo.
+  try { os.setPriority(p.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* ya murió */ }
   // traductor.py espera a que responda; arranca a la vez que carga Whisper.
   if (ollama) instalador.arrancarOllama().catch((err) => console.error("traductor:", err.message));
 
@@ -125,7 +130,13 @@ function desactivar() {
   if (p) p.stdin.end();
 }
 
+function ponerVoz(nombre) {
+  voz = /^[MF][1-5]$/.test(nombre || "") ? nombre : null;
+  enviar({ voz });
+}
+
 module.exports = {
+  ponerVoz,
   disponible, conectar, activar, desactivar,
   alAvisar: (fn) => { avisar = fn; }
 };

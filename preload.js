@@ -38,6 +38,7 @@ contextBridge.exposeInMainWorld("PLATFORM", {
   // Traducción en vivo: subtítulos en español a partir del audio.
   traduccionDisponible: () => ipcRenderer.invoke("trad-disponible"),
   traducir: (seconds) => ipcRenderer.invoke("trad-activar", seconds),
+  vozTraduccion: (nombre) => ipcRenderer.invoke("trad-voz", nombre),
   dejarDeTraducir: () => ipcRenderer.invoke("trad-desactivar"),
   alTraducir: (fn) => ipcRenderer.on("trad", (_event, msg) => fn(msg))
 });

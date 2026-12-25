@@ -420,7 +420,7 @@ body.theater .watch-info { display: none; }
 }
 .btn.trad.on { color: var(--accent); border-color: var(--accent-line); }
 .btn.trad.cargando { opacity: 0.65; }
-.btn.trad[hidden] { display: none; }
+.controls .select[hidden], .btn.trad[hidden] { display: none; }
 
 .stage-overlay {
   position: absolute;

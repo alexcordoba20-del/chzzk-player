@@ -3,14 +3,19 @@
 # Lo lanza traductor.js. Protocolo, una línea JSON por mensaje:
 #   entra:  {"flujo": id, "idioma": "ko"|"zh", "t0": s}   empieza otro audio
 #           {"flujo": id, "pcm": base64}                  s16le mono 16 kHz
+#           {"voz": "M1"|null}                            leer en voz alta
 #   sale:   {"estado": "...", "texto": "..."}
 #           {"flujo": id, "ini": s, "fin": s, "original": "...", "texto": "..."}
+#           {"flujo": id, "frase": n, "wav": base64}      la voz de esa frase
 # Al cerrarse stdin, suelta la VRAM y termina.
 
 import base64
+import io
 import json
 import os
+import queue
 import re
+import subprocess
 import sys
 import threading
 import time
@@ -20,14 +25,18 @@ import numpy as np
 
 SR = 16000
 OLLAMA = os.environ.get("VIGIA_OLLAMA", "http://127.0.0.1:11434")
-MODELO = os.environ.get("VIGIA_MODELO", "my-ai")
+# Hy-MT3, de Tencent: solo traducen, y por eso rinden tanto siendo pequeños.
+# El normal ocupa 5,7 GB de VRAM; el ligero, 1,8, para poder jugar a la vez.
+NORMAL = os.environ.get("VIGIA_MODELO", "hf.co/tencent/Hy-MT3-7B-GGUF:Q4_K_M")
+LIGERO = os.environ.get("VIGIA_MODELO_LIGERO", "hf.co/tencent/Hy-MT3-1.8B-GGUF:Q4_K_M")
+JUEGO = os.environ.get("VIGIA_JUEGO", "LOSTARK.exe")
+VRAM_LIBRE_MIN = 9000    # MiB; con menos, el ligero aunque no haya juego
 WHISPER = os.environ.get("VIGIA_WHISPER", "large-v3-turbo")
 
 SILENCIO = 0.45      # pausa que cierra una frase
 MAX_FRASE = 7.0      # sin pausas, se corta aquí para no comerse el colchón
 MIN_FRASE = 0.35
 
-IDIOMAS = {"ko": "coreano", "zh": "chino"}
 PISTA = {
     "ko": "로스트아크 레이드 방송. 카운터, 무력화, 카제로스, 아브렐슈드, 서폿, 딜러.",
     "zh": "命运方舟直播，副本，破防，反击，辅助，输出。",
@@ -36,16 +45,27 @@ PISTA = {
 INVENTADAS = ("시청해주셔서", "시청해 주셔서", "구독과 좋아요", "MBC 뉴스", "자막 제공", "한글자막",
               "请不吝点赞", "字幕by", "字幕由", "明镜", "谢谢观看", "感谢观看")
 
-SISTEMA = """Eres intérprete simultáneo de directos de Lost Ark. Traduce del {idioma} al español de España lo que dice el streamer.
-Responde SOLO con la traducción de la última frase, natural y breve, como un subtítulo. Sin notas, sin comillas y sin repetir el original.
-La transcripción es automática y puede traer errores de oído: deduce lo que quiso decir por el contexto del juego, pero no inventes.
-Glosario: 카운터/反击=counter, 무력화=stagger, 파괴/破防=romper partes, 전멸기=mecánica de wipe, 트라이=intentos, 숙제=raids semanales, 서폿/辅助=support, 딜러=DPS, 딜=daño, 잔혈=poca vida, 각인=grabado, 보석=gema, 재련=mejora de equipo, 카제로스=Kazeros, 아브렐슈드=Brelshaza, 카멘=Thaemine, 에키드나=Echidna, 베히모스=Behemoth, 에기르=Aegir, 모르둠=Mordum, 너프=nerf, 직업=clase.
-Clases: 버서커/버섯=Berserker, 디트=Destroyer, 워로드=Gunlancer, 홀나=Paladin, 슬레이어=Slayer, 발키리=Valkyrie, 배마=Wardancer, 인파=Scrapper, 기공=Soulfist, 창술=Glaivier, 스커=Striker, 브레이커=Breaker, 데헌=Deadeye, 블래=Artillerist, 호크=Sharpshooter, 스카=Machinist, 건슬=Gunslinger, 바드=Bard, 서머너=Summoner, 알카=Arcanist, 소서=Sorceress, 블레=Deathblade, 데모닉=Shadowhunter, 리퍼=Reaper, 소울이터=Souleater, 도화가=Artist, 기상=Aeromancer, 환수사=Wildsoul.
-Si un nombre de clase, build u objeto no está aquí o no lo reconoces, déjalo como suena en letras latinas; nunca lo cambies por otro."""
+# Solo se le pasan al modelo los términos que salen en cada frase.
+GLOSARIO = {
+    "카운터": "counter", "무력화": "stagger", "전멸기": "mecánica de wipe", "트라이": "intentos", "숙제": "raids semanales",
+    "서폿": "support", "딜러": "DPS", "딜": "daño", "잔혈": "poca vida", "각인": "grabado", "보석": "gemas", "재련": "mejora de equipo",
+    "너프": "nerf", "버프": "buff", "직업": "clase", "쿨감": "reducción de cooldown",
+    "카제로스": "Kazeros", "아브렐슈드": "Brelshaza", "카멘": "Thaemine", "에키드나": "Echidna", "베히모스": "Behemoth",
+    "에기르": "Aegir", "모르둠": "Mordum", "발탄": "Valtan", "비아키스": "Vykas", "쿠크세이튼": "Kakul-Saydon",
+    "버서커": "Berserker", "디스트로이어": "Destroyer", "워로드": "Gunlancer", "홀리나이트": "Paladin", "홀나": "Paladin",
+    "슬레이어": "Slayer", "발키리": "Valkyrie", "배마": "Wardancer", "인파": "Scrapper", "기공사": "Soulfist", "창술사": "Glaivier",
+    "스트라이커": "Striker", "브레이커": "Breaker", "데헌": "Deadeye", "블래스터": "Artillerist", "호크아이": "Sharpshooter",
+    "스카우터": "Machinist", "건슬": "Gunslinger", "바드": "Bard", "서머너": "Summoner", "알카나": "Arcanist", "소서리스": "Sorceress",
+    "블레이드": "Deathblade", "데모닉": "Shadowhunter", "리퍼": "Reaper", "소울이터": "Souleater", "도화가": "Artist",
+    "기상술사": "Aeromancer", "환수사": "Wildsoul",
+    "反击": "counter", "破防": "romper defensa", "爆发": "burst", "辅助": "support", "输出": "DPS", "副本": "raid",
+}
 
 _candado = threading.Condition()
 _flujo = {"id": None, "idioma": "ko", "t0": 0.0, "vez": 0, "trozos": []}
-_cargado_por_mi = False
+_modelo = NORMAL
+_voz = None               # nombre de la voz, o None si está apagada
+_por_leer = queue.Queue()
 
 
 def emitir(**msg):
@@ -61,19 +81,63 @@ def ollama(ruta, cuerpo=None, espera=30):
 
 
 def salir():
-    # Si el modelo ya estaba en memoria por otro programa, no se toca.
-    if _cargado_por_mi:
-        try:
-            ollama("/api/generate", {"model": MODELO, "keep_alive": 0}, 5)
-        except Exception:
-            pass
+    try:
+        ollama("/api/generate", {"model": _modelo, "keep_alive": 0}, 5)
+    except Exception:
+        pass
     os._exit(0)
 
 
+def salida_de(*orden):
+    return subprocess.run(orden, capture_output=True, text=True, errors="replace", timeout=15,
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+
+
+def jugando():
+    return JUEGO.lower() in salida_de("tasklist", "/FI", f"IMAGENAME eq {JUEGO}", "/NH").lower()
+
+
+def poca_vram():
+    try:
+        libres = salida_de("nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits").split()
+        return max(int(x) for x in libres) < VRAM_LIBRE_MIN
+    except Exception:
+        return False
+
+
+def cargar(modelo):
+    ollama("/api/generate", {"model": modelo, "keep_alive": "10m", "options": OPCIONES}, 180)
+
+
+def vigilar_juego(siempre_ligero):
+    """Cambia de modelo al abrir o cerrar el juego, sin parar la traducción."""
+    global _modelo
+    while not siempre_ligero and NORMAL != LIGERO:
+        time.sleep(10)
+        try:
+            nuevo = LIGERO if jugando() else NORMAL
+            if nuevo == _modelo:
+                continue
+            viejo = _modelo
+            if nuevo == LIGERO:      # primero se suelta: el juego necesita el sitio ya
+                ollama("/api/generate", {"model": viejo, "keep_alive": 0}, 10)
+            cargar(nuevo)
+            _modelo = nuevo
+            ollama("/api/generate", {"model": viejo, "keep_alive": 0}, 10)
+            emitir(nota="Lost Ark abierto: traduzco con el modelo ligero" if nuevo == LIGERO
+                   else "Lost Ark cerrado: vuelvo al modelo bueno")
+        except Exception as e:
+            emitir(estado="aviso", texto=f"No se pudo cambiar de modelo: {e}")
+
+
 def leer_entrada():
+    global _voz
     try:
         for linea in sys.stdin.buffer:
             m = json.loads(linea)
+            if "voz" in m:
+                _voz = m["voz"]
+                continue
             with _candado:
                 if "pcm" in m:
                     if m["flujo"] == _flujo["id"]:
@@ -85,17 +149,66 @@ def leer_entrada():
         salir()
 
 
-def traducir(texto, idioma, previas):
-    mensajes = [{"role": "system", "content": SISTEMA.format(idioma=IDIOMAS[idioma])}]
-    for orig, trad in previas[-4:]:
-        mensajes += [{"role": "user", "content": orig}, {"role": "assistant", "content": trad}]
-    mensajes.append({"role": "user", "content": texto})
-    r = ollama("/api/chat", {
-        "model": MODELO, "stream": False, "think": False, "keep_alive": "10m",
-        "options": {"temperature": 0.2, "num_ctx": 4096, "num_predict": 160},
-        "messages": mensajes,
-    })
-    return " ".join(r["message"]["content"].split())
+OPCIONES = {"temperature": 0.2, "top_p": 0.6, "top_k": 20, "repeat_penalty": 1.05, "num_ctx": 2048, "num_predict": 160}
+
+
+def terminos(texto):
+    salen = []
+    for k in sorted(GLOSARIO, key=len, reverse=True):   # "딜러" antes que "딜"
+        if k in texto:
+            salen.append(f"{k} translates to {GLOSARIO[k]}")
+            texto = texto.replace(k, " ")
+    return salen
+
+
+def traducir(texto, previas):
+    # Formato de la ficha de Hy-MT3: contexto, glosario y encargo, en ese orden.
+    partes = []
+    if previas:
+        partes.append("[Background Information]\nLive stream of the video game Lost Ark. The streamer just said: "
+                      + " ".join(previas[-3:]))
+    salen = terminos(texto)
+    if salen:
+        partes.append("Reference the following translations:\n" + "\n".join(salen))
+    partes.append("Translate the following text into Spanish (Spain). Note that you should only output the "
+                  "translated result without any additional explanation:\n\n" + texto)
+    encargo = "\n\n".join(partes)
+    modelo = _modelo
+    comun = {"model": modelo, "stream": False, "keep_alive": "10m", "options": dict(OPCIONES)}
+    if "Hy-MT3-1.8B" in modelo:
+        # Ollama convierte mal la plantilla de este modelo y se come el texto, así
+        # que el formato de conversación se le da ya montado.
+        comun["options"]["stop"] = ["<｜hy_place▁holder▁no▁2｜>"]
+        r = ollama("/api/generate", {**comun, "raw": True,
+                                     "prompt": f"<｜hy_begin▁of▁sentence｜><｜hy_User｜>{encargo}<｜hy_Assistant｜>"})["response"]
+    else:
+        r = ollama("/api/chat", {**comun, "messages": [{"role": "user", "content": encargo}]})["message"]["content"]
+    return " ".join(r.split())
+
+
+def leer_en_voz_alta():
+    """Supertonic 3 en la CPU: no gasta nada de gráfica."""
+    tts, estilos = None, {}
+    while True:
+        flujo, frase, texto, hueco = _por_leer.get()
+        voz = _voz
+        if not voz or flujo != _flujo["id"] or _por_leer.qsize() > 2:
+            continue
+        try:
+            if tts is None:
+                from supertonic import TTS
+                import soundfile
+                tts = TTS(model_dir=os.path.join(sys.prefix, "..", "modelos", "supertonic-3"), intra_op_num_threads=4)
+            if voz not in estilos:
+                estilos[voz] = tts.get_voice_style(voice_name=voz)
+            # Unas 15 letras por segundo a velocidad 1: si no cabe, habla más deprisa.
+            velocidad = min(1.4, max(1.1, len(texto) / 15 / max(hueco, 1)))
+            onda, _ = tts.synthesize(texto, voice_style=estilos[voz], lang="es", speed=velocidad)
+            wav = io.BytesIO()
+            soundfile.write(wav, onda.reshape(-1), tts.sample_rate, format="WAV", subtype="PCM_16")
+            emitir(flujo=flujo, frase=frase, wav=base64.b64encode(wav.getvalue()).decode())
+        except Exception as e:
+            emitir(estado="aviso", texto=f"Voz: {e}")
 
 
 def transcribir(whisper, audio, idioma):
@@ -116,7 +229,7 @@ def transcribir(whisper, audio, idioma):
 
 
 def main():
-    global _cargado_por_mi
+    global _modelo
     threading.Thread(target=leer_entrada, daemon=True).start()
 
     emitir(estado="cargando", texto="Cargando reconocimiento de voz…")
@@ -148,20 +261,24 @@ def main():
     try:
         for intento in range(30):       # puede estar arrancando todavía
             try:
-                activos = [m["name"] for m in ollama("/api/ps", espera=5)["models"]]
+                ollama("/api/version", espera=5)
                 break
             except OSError:
                 if intento == 29:
                     raise
                 time.sleep(1)
-        _cargado_por_mi = MODELO not in activos and MODELO + ":latest" not in activos
-        ollama("/api/generate", {"model": MODELO, "keep_alive": "10m", "options": {"num_ctx": 4096}}, 180)
-        traducir("안녕하세요", "ko", [])
+        apurada = poca_vram()
+        if apurada or jugando():
+            _modelo = LIGERO
+        cargar(_modelo)
+        traducir("안녕하세요", [])
     except Exception as e:
-        emitir(estado="error", texto=f"Ollama no responde o no tiene el modelo {MODELO}: {e}")
+        emitir(estado="error", texto=f"Ollama no responde o no tiene el modelo {_modelo}: {e}")
         salir()
     transcribir(whisper, np.zeros(SR, np.float32), "ko")   # calienta CUDA
-    emitir(estado="listo", texto="Traducción activada")
+    threading.Thread(target=vigilar_juego, args=(apurada,), daemon=True).start()
+    threading.Thread(target=leer_en_voz_alta, daemon=True).start()
+    emitir(estado="listo", texto="Traducción activada" + (" (modelo ligero)" if _modelo == LIGERO else ""), modelo=_modelo)
 
     # "vez" cambia también al saltar dentro del mismo flujo.
     vez, ident, idioma, base = 0, None, "ko", 0.0
@@ -169,6 +286,7 @@ def main():
     resto = b""
     previas = []
     mirado = 0
+    n = 0
 
     while True:
         with _candado:
@@ -220,15 +338,18 @@ def main():
                 t_voz = time.time() - t
                 if not original:
                     continue
-                texto = traducir(original, idioma, previas)
+                texto = traducir(original, previas)
             except Exception as e:
                 emitir(estado="aviso", texto=f"Frase perdida: {e}")
                 continue
             if not texto:
                 continue
-            previas = (previas + [(original, texto)])[-4:]
-            emitir(flujo=ident, ini=round(t_ini, 2), fin=round(t_fin, 2), original=original,
+            previas = (previas + [original])[-3:]
+            n += 1
+            emitir(flujo=ident, frase=n, ini=round(t_ini, 2), fin=round(t_fin, 2), original=original,
                    texto=texto, ms=[round(t_voz * 1000), round((time.time() - t - t_voz) * 1000)])
+            if _voz:
+                _por_leer.put((ident, n, texto, t_fin - t_ini + 0.8))
 
 
 if __name__ == "__main__":

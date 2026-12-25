@@ -28,7 +28,7 @@ const URL_OLLAMA = `http://127.0.0.1:${PUERTO}`;
 
 // Versiones fijas y con su huella: se instala exactamente lo que se probó.
 // Al cambiar algo de aquí, subir ENTORNO para que los PCs ya instalados se pongan al día.
-const ENTORNO = 1;
+const ENTORNO = 2;
 const UV = {
   url: "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip",
   sha: "4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f"
@@ -37,17 +37,20 @@ const OLLAMA_ZIP = {
   url: "https://github.com/ollama/ollama/releases/download/v0.40.26/ollama-windows-amd64.zip",
   sha: "29af00634c3e9122d0c48bc4973b96b5a1fd62ce359b0a25043c36c522bfc891"
 };
-const PAQUETES = ["faster-whisper==1.2.1", "ctranslate2==4.9.0", "nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10"];
+const PAQUETES = ["faster-whisper==1.2.1", "ctranslate2==4.9.0", "nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10",
+  "supertonic==1.3.1"];
 const WHISPER = "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/";
 const WHISPER_SHA = "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da";
 
-// Modelo de traducción según la memoria total de la gráfica (MiB). Hay que
-// dejar sitio a Whisper (~1,5 GB) y al escritorio.
+// Modelos de traducción según la memoria total de la gráfica (MiB): el normal
+// (5,7 GB en uso) y el ligero (1,8 GB), al que se pasa mientras se juega.
+const HY7 = "hf.co/tencent/Hy-MT3-7B-GGUF:Q4_K_M";
+const HY2 = "hf.co/tencent/Hy-MT3-1.8B-GGUF:Q4_K_M";
 const MODELOS = [
-  { min: 14000, modelo: "gemma4:12b", gb: 8 },
-  { min: 9500, modelo: "gemma4:e4b", gb: 7 },
-  { min: 5500, modelo: "gemma4:e2b", gb: 5 }
+  { min: 9500, modelo: HY7, ligero: HY2, gb: 7 },
+  { min: 3800, modelo: HY2, ligero: HY2, gb: 2 }
 ];
+const RETIRADOS = ["gemma4:12b", "gemma4:e4b", "gemma4:e2b"];   // los del entorno 1
 const DRIVER_MIN = 550;
 const GB_RESTO = 10;      // Python, CUDA, Whisper y Ollama, con el zip aún sin borrar
 
@@ -72,7 +75,7 @@ function leerListo() {
 function entorno() {
   if (propio()) return { python: PYTHON_PROPIO, env: {} };
   const l = leerListo();
-  return l ? { python: PYTHON, env: { VIGIA_OLLAMA: URL_OLLAMA, VIGIA_MODELO: l.modelo }, ollama: true } : null;
+  return l ? { python: PYTHON, env: { VIGIA_OLLAMA: URL_OLLAMA, VIGIA_MODELO: l.modelo, VIGIA_MODELO_LIGERO: l.ligero }, ollama: true } : null;
 }
 
 const estado = () => ({
@@ -299,6 +302,13 @@ async function instalar() {
     }
     fs.writeFileSync(path.join(voz, "listo"), "");
 
+    const lectura = path.join(DIR, "modelos", "supertonic-3");
+    if (!fs.existsSync(path.join(lectura, "onnx", "vocoder.onnx"))) {
+      progreso("Descargando la voz en español");
+      await ejecutar(PYTHON, ["-c", "import sys; from supertonic import TTS; TTS(model_dir=sys.argv[1], auto_download=True)", lectura],
+        { PYTHONUTF8: "1" });
+    }
+
     if (!fs.existsSync(OLLAMA)) {
       const zip = path.join(DIR, "ollama.zip");
       await descargar(OLLAMA_ZIP.url, zip, OLLAMA_ZIP.sha, "Descargando el motor de traducción");
@@ -306,10 +316,13 @@ async function instalar() {
       await descomprimir(zip, path.join(DIR, "ollama"));
     }
     await arrancarOllama();
-    await bajarModelo(grafica.modelo);
+    for (const m of new Set([grafica.ligero, grafica.modelo])) await bajarModelo(m);
+    for (const model of RETIRADOS) {
+      await fetch(URL_OLLAMA + "/api/delete", { method: "DELETE", body: JSON.stringify({ model }) }).catch(() => {});
+    }
     pararOllama();
 
-    fs.writeFileSync(LISTO, JSON.stringify({ entorno: ENTORNO, modelo: grafica.modelo, fecha: new Date().toISOString() }));
+    fs.writeFileSync(LISTO, JSON.stringify({ entorno: ENTORNO, modelo: grafica.modelo, ligero: grafica.ligero, fecha: new Date().toISOString() }));
     enCurso = false;
     avisar({ estado: "instalado", texto: "El traductor ya está listo: pulsa Traducir en cualquier directo." });
   } catch (err) {

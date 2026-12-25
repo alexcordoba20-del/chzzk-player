@@ -533,6 +533,7 @@ ipcMain.handle("has-ffmpeg", () => fs.existsSync(findBinary("ffmpeg.exe")));
 
 ipcMain.handle("trad-disponible", () => instalador.estado());
 ipcMain.handle("trad-activar", (_event, segundo) => traductor.activar(segundo));
+ipcMain.handle("trad-voz", (_event, nombre) => traductor.ponerVoz(nombre));
 ipcMain.handle("trad-desactivar", () => traductor.desactivar());
 const avisarTraduccion = (msg) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("trad", msg);
