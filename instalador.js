@@ -28,7 +28,8 @@ const URL_OLLAMA = `http://127.0.0.1:${PUERTO}`;
 
 // Versiones fijas y con su huella: se instala exactamente lo que se probó.
 // Al cambiar algo de aquí, subir ENTORNO para que los PCs ya instalados se pongan al día.
-const ENTORNO = 2;
+const ENTORNO = 3;
+const VENV = 2;           // subir solo si cambia PAQUETES: rehace el entorno de Python
 const UV = {
   url: "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip",
   sha: "4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f"
@@ -42,20 +43,17 @@ const PAQUETES = ["faster-whisper==1.2.1", "ctranslate2==4.9.0", "nvidia-cublas-
 const WHISPER = "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/";
 const WHISPER_SHA = "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da";
 
-// Modelos de traducción según la memoria total de la gráfica (MiB): el normal
-// (5,7 GB en uso) y el ligero (1,8 GB), al que se pasa mientras se juega.
-const HY7 = "hf.co/tencent/Hy-MT3-7B-GGUF:Q4_K_M";
-const HY2 = "hf.co/tencent/Hy-MT3-1.8B-GGUF:Q4_K_M";
-const MODELOS = [
-  { min: 9500, modelo: HY7, ligero: HY2, gb: 7 },
-  { min: 3800, modelo: HY2, ligero: HY2, gb: 2 }
-];
-const RETIRADOS = ["gemma4:12b", "gemma4:e4b", "gemma4:e2b"];   // los del entorno 1
+// Aquí siempre el modelo ligero (1,8 GB en uso; con Whisper, unos 3,4). El de 7B
+// es solo para el PC de Alex, que usa su propio entorno (PYTHON_PROPIO).
+const MODELO = "hf.co/tencent/Hy-MT3-1.8B-GGUF:Q4_K_M";
+const VRAM_MIN = 3800;    // MiB
+// Los que instalaron versiones anteriores: se borran al actualizar.
+const RETIRADOS = ["gemma4:12b", "gemma4:e4b", "gemma4:e2b", "hf.co/tencent/Hy-MT3-7B-GGUF:Q4_K_M"];
 const DRIVER_MIN = 550;
-const GB_RESTO = 10;      // Python, CUDA, Whisper y Ollama, con el zip aún sin borrar
+const GB_LIBRES = 12;     // ocupa unos 8; el resto es margen y los zips sin borrar
 
 let avisar = () => {};
-let grafica;              // undefined = sin mirar, null = no vale
+let grafica = false;      // ¿vale la gráfica de este PC?
 let motivo = "";
 let enCurso = false;
 let ultimo = null;        // último aviso de progreso, para quien llegue a mitad
@@ -75,11 +73,11 @@ function leerListo() {
 function entorno() {
   if (propio()) return { python: PYTHON_PROPIO, env: {} };
   const l = leerListo();
-  return l ? { python: PYTHON, env: { VIGIA_OLLAMA: URL_OLLAMA, VIGIA_MODELO: l.modelo, VIGIA_MODELO_LIGERO: l.ligero }, ollama: true } : null;
+  return l ? { python: PYTHON, env: { VIGIA_OLLAMA: URL_OLLAMA, VIGIA_MODELO: MODELO, VIGIA_MODELO_LIGERO: MODELO }, ollama: true } : null;
 }
 
 const estado = () => ({
-  visible: !!entorno() || !!grafica,
+  visible: !!entorno() || grafica,
   listo: !!entorno(),
   instalando: enCurso ? ultimo : null
 });
@@ -88,17 +86,16 @@ function mirarGrafica() {
   return new Promise((resolve) => {
     execFile("nvidia-smi", ["--query-gpu=memory.total,driver_version", "--format=csv,noheader,nounits"],
       { windowsHide: true, timeout: 15000 }, (err, salida) => {
-        if (err) { motivo = "Hace falta una gráfica NVIDIA para traducir."; return resolve(null); }
+        if (err) { motivo = "Hace falta una gráfica NVIDIA para traducir."; return resolve(false); }
         const tarjetas = salida.trim().split(/\r?\n/).map((l) => l.split(",").map((x) => parseFloat(x)));
         const [mib, driver] = tarjetas.sort((a, b) => b[0] - a[0])[0];
         const memoria = Number(process.env.VIGIA_VRAM) || mib;
-        const m = MODELOS.find((x) => memoria >= x.min);
-        if (!m) { motivo = "La gráfica no tiene memoria suficiente para traducir."; return resolve(null); }
+        if (!(memoria >= VRAM_MIN)) { motivo = "La gráfica no tiene memoria suficiente para traducir."; return resolve(false); }
         if (driver < DRIVER_MIN) {
           motivo = `Actualiza el driver de NVIDIA (tienes el ${driver}) para poder traducir.`;
-          return resolve(null);
+          return resolve(false);
         }
-        resolve(m);
+        resolve(true);
       });
   });
 }
@@ -272,7 +269,7 @@ async function instalar() {
     if (!(mio = cogerCerrojo())) return;
     const libre = fs.statfsSync(DIR);
     const gb = (libre.bavail * libre.bsize) / 1e9;
-    const falta = grafica.gb + (fs.existsSync(OLLAMA) ? 2 : GB_RESTO);
+    const falta = fs.existsSync(OLLAMA) ? 4 : GB_LIBRES;
     if (gb < falta) throw new Error(`hacen falta ${falta} GB libres en el disco y hay ${Math.floor(gb)}`);
 
     avisar({ estado: "instalacion-empieza", texto: "Instalando el traductor en segundo plano. Puedes seguir usando la app." });
@@ -287,7 +284,7 @@ async function instalar() {
       UV_PYTHON_INSTALL_DIR: path.join(DIR, "python"), UV_CACHE_DIR: path.join(DIR, "cache"),
       UV_PYTHON_PREFERENCE: "only-managed", UV_NO_CONFIG: "1"
     };
-    const marca = path.join(DIR, "venv", `paquetes-${ENTORNO}`);
+    const marca = path.join(DIR, "venv", `paquetes-${VENV}`);
     if (!fs.existsSync(marca)) {
       progreso("Instalando el reconocimiento de voz");
       await ejecutar(uv, ["venv", "--python", "3.12", "--clear", path.join(DIR, "venv")], uvEnv);
@@ -316,13 +313,13 @@ async function instalar() {
       await descomprimir(zip, path.join(DIR, "ollama"));
     }
     await arrancarOllama();
-    for (const m of new Set([grafica.ligero, grafica.modelo])) await bajarModelo(m);
+    await bajarModelo(MODELO);
     for (const model of RETIRADOS) {
       await fetch(URL_OLLAMA + "/api/delete", { method: "DELETE", body: JSON.stringify({ model }) }).catch(() => {});
     }
     pararOllama();
 
-    fs.writeFileSync(LISTO, JSON.stringify({ entorno: ENTORNO, modelo: grafica.modelo, ligero: grafica.ligero, fecha: new Date().toISOString() }));
+    fs.writeFileSync(LISTO, JSON.stringify({ entorno: ENTORNO, modelo: MODELO, fecha: new Date().toISOString() }));
     enCurso = false;
     avisar({ estado: "instalado", texto: "El traductor ya está listo: pulsa Traducir en cualquier directo." });
   } catch (err) {

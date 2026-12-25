@@ -278,7 +278,7 @@ def main():
     transcribir(whisper, np.zeros(SR, np.float32), "ko")   # calienta CUDA
     threading.Thread(target=vigilar_juego, args=(apurada,), daemon=True).start()
     threading.Thread(target=leer_en_voz_alta, daemon=True).start()
-    emitir(estado="listo", texto="Traducción activada" + (" (modelo ligero)" if _modelo == LIGERO else ""), modelo=_modelo)
+    emitir(estado="listo", texto="Traducción activada" + (" (modelo ligero)" if _modelo == LIGERO != NORMAL else ""), modelo=_modelo)
 
     # "vez" cambia también al saltar dentro del mismo flujo.
     vez, ident, idioma, base = 0, None, "ko", 0.0

@@ -210,16 +210,16 @@ salir a tiempo con la frase.
 
 | | Modelo | VRAM total |
 |---|---|---|
-| Normal | Hy-MT3 7B | unos 7 GB |
-| Con Lost Ark abierto, o con menos de 9 GB libres | Hy-MT3 1.8B | unos 3,4 GB |
+| PC de Alex | Hy-MT3 7B | unos 7 GB |
+| PC de Alex con Lost Ark abierto o menos de 9 GB libres | Hy-MT3 1.8B | unos 3,4 GB |
+| Los demás PCs, siempre | Hy-MT3 1.8B | unos 3,4 GB |
 
 El cambio es automático y no corta la traducción. Ojo con el 1.8B: la plantilla
 que le pone Ollama está rota, por eso `traducir()` le da el formato en crudo.
 
 **Se instala sola.** Al abrir la app en un PC con gráfica NVIDIA (4 GB o más,
 driver 550+) que no la tenga, `instalador.js` baja en segundo plano todo lo
-necesario a `%LOCALAPPDATA%\Vigia\traductor` (unos 13 GB, o 8 si la gráfica
-tiene menos de 10 GB y solo usa el modelo ligero), sin permisos de
+necesario a `%LOCALAPPDATA%\Vigia\traductor` (unos 8 GB), sin permisos de
 administrador; si se corta, sigue al volver a abrir. En PCs sin gráfica
 compatible los botones no aparecen.
 
