@@ -25,6 +25,9 @@
       "actualizador.js",
       "main.js",
       "preload.js",
+      "traductor.js",
+      "instalador.js",
+      "traductor.py",
       "renderer/**/*",
       "icons/**/*"
     ],

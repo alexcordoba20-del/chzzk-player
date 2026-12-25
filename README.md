@@ -195,6 +195,34 @@ coincide exactamente con el código 9004. Así la grilla los marca como
 **Solo Corea** sin ninguna petición extra. (`exposure` no sirve para esto: viene
 a `false` en todos.)
 
+## Traducción en vivo
+
+Botón **Traducir** (o tecla `c`): subtítulos en español de lo que dice el
+streamer, en directos de CHZZK (coreano), Bilibili (chino) y directos pasados.
+**Voz** los lee además en voz alta y baja el directo mientras habla.
+
+Todo es local, no sale nada a internet: ffmpeg saca una copia del audio
+(`pipeFfmpeg`), `traductor.py` la transcribe con Whisper large-v3-turbo y la
+traduce con Ollama. El audio se lee por delante de lo que se está viendo, así
+que el subtítulo suele salir a tiempo con la frase.
+
+**Se instala sola.** Al abrir la app en un PC con gráfica NVIDIA (5,5 GB o más,
+driver 550+) que no la tenga, `instalador.js` baja en segundo plano Python,
+Whisper, Ollama y el modelo que quepa en la tarjeta: `gemma4:12b` (14 GB o más),
+`gemma4:e4b` (9,5 GB) o `gemma4:e2b` (5,5 GB). Son entre 11 y 15 GB en
+`%LOCALAPPDATA%\Vigia\traductor`, sin permisos de administrador; si se corta,
+sigue al volver a abrir. Para desinstalarla, borrar esa carpeta. En PCs sin
+gráfica compatible los botones no aparecen.
+
+Si existe `Herramientas\WhisperX\venv` se usa ese entorno, con el Ollama del
+sistema y el modelo `my-ai` (unos 19 GB de VRAM). Se cambia con las variables
+`VIGIA_PYTHON`, `VIGIA_MODELO`, `VIGIA_OLLAMA` y `VIGIA_WHISPER`; `VIGIA_DATOS` y
+`VIGIA_VRAM` sirven para probar el instalador. Al apagar la traducción o cerrar
+la app se libera la VRAM.
+
+Prueba: `npx electron trad-test.js "#/watch/<canal>" captura.png` (desde Git
+Bash, con `MSYS_NO_PATHCONV=1`).
+
 ## La interfaz
 
 - **Portada** — grilla de directos de Lost Ark con scroll infinito.

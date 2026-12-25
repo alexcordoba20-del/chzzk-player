@@ -12,6 +12,7 @@ import {
 } from "./chzzk-api.js";
 
 import * as bilibili from "./bilibili-api.js";
+import { iniciarTraduccion, montarTraduccion, alternarTraduccion, volumenElegido } from "./traduccion.js";
 
 const $ = (sel) => document.querySelector(sel);
 const main = $("#main");
@@ -794,6 +795,7 @@ function startVodPlayback(video, meta, overlay, bar) {
     }),
     vodLinkButton(meta)
   );
+  void montarTraduccion(video, bar, quality);
 
   seek.addEventListener("input", () => {
     s.dragging = true;
@@ -818,7 +820,7 @@ function startVodPlayback(video, meta, overlay, bar) {
   video.addEventListener("pause", () => { playBtn.innerHTML = VOD_ICON.play; });
   video.addEventListener("playing", () => { overlay.hidden = true; s.retries = 0; });
   video.addEventListener("volumechange", () => {
-    state.volume = video.volume;
+    state.volume = volumenElegido(video);
     state.muted = video.muted;
   });
   video.addEventListener("timeupdate", () => {
@@ -1164,6 +1166,7 @@ function buildControls(bar, detail, video, player) {
   }
 
   bar.append(el("div", { class: "ctrl-spacer" }));
+  if (player && state.useFfmpeg) void montarTraduccion(video, bar, bar.lastChild.nextSibling);
 
   if (player) {
     // Con el motor de ffmpeg no hay ABR, así que tampoco tiene sentido "Auto".
@@ -1428,7 +1431,7 @@ function startFfmpegPlayback(video, sources, overlay) {
 
   video.addEventListener("playing", () => { overlay.hidden = true; });
   video.addEventListener("volumechange", () => {
-    state.volume = video.volume;
+    state.volume = volumenElegido(video);
     state.muted = video.muted;
   });
   video.addEventListener("error", () => {
@@ -1476,7 +1479,7 @@ function startHlsPlayback(video, url, overlay) {
   };
 
   video.addEventListener("volumechange", () => {
-    state.volume = video.volume;
+    state.volume = volumenElegido(video);
     state.muted = video.muted;
   });
 
@@ -1739,6 +1742,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === " " || e.key === "k") { e.preventDefault(); video.paused ? video.play() : video.pause(); }
   if (e.key === "m") video.muted = !video.muted;
   if (e.key === "f") video.requestFullscreen && video.requestFullscreen().catch(() => {});
+  if (e.key === "c") void alternarTraduccion();
   if (e.key === "t") document.body.classList.toggle("theater");
   if (e.key === "ArrowUp") video.volume = Math.min(1, video.volume + 0.05);
   if (e.key === "ArrowDown") video.volume = Math.max(0, video.volume - 0.05);
@@ -1762,6 +1766,7 @@ window.addEventListener("beforeunload", destroyPlayer);
     const link = document.querySelector('.side-link[data-route="#/detected"]');
     if (link) link.remove();
   }
+  iniciarTraduccion(toast);
   await loadFavorites();
   void loadRecommended();
   await handleRoute();

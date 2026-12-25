@@ -13,6 +13,8 @@ const fs = require("node:fs");
 const http = require("node:http");
 const { spawn } = require("node:child_process");
 const { pathToFileURL } = require("node:url");
+const traductor = require("./traductor");
+const instalador = require("./instalador");
 
 const RENDERER_DIR = path.join(__dirname, "renderer");
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
@@ -294,16 +296,27 @@ function serveVodVideo(url, res) {
   const t = Number(url.searchParams.get("t")) || 0;
   // ffmpeg lee el playlist recortado de nuestro propio servidor.
   const playlist = `http://127.0.0.1:${streamPort}/vod.m3u8?src=${encodeURIComponent(source)}&t=${t}`;
-  pipeFfmpeg(res, vodFfmpegArgs(playlist, source));
+  pipeFfmpeg(res, vodFfmpegArgs(playlist, source), source, url.searchParams.get("_r"));
 }
 
 // Lanza ffmpeg y vuelca su fMP4 en la respuesta HTTP. Lo comparten el directo
-// y los directos pasados.
-function pipeFfmpeg(res, args) {
-  const ffmpeg = spawn(findBinary("ffmpeg.exe"), args, {
-    stdio: ["ignore", "pipe", "pipe"],
+// y los directos pasados. Con traductor instalado saca además el audio en PCM
+// por un cuarto descriptor; `id` es el _r de la URL, que identifica esta apertura.
+const sinAudio = new Set();   // orígenes sin pista de audio: ahí esa salida tumbaría ffmpeg
+
+function pipeFfmpeg(res, args, source, id) {
+  const conAudio = id && traductor.disponible() && !sinAudio.has(source);
+  const ffmpeg = spawn(findBinary("ffmpeg.exe"), conAudio ? [...args,
+    // first_pts=0 y async rellenan huecos: el byte N es siempre el segundo N/32000.
+    "-vn", "-af", "aresample=async=1:first_pts=0",
+    "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "-f", "s16le", "pipe:3"
+  ] : args, {
+    stdio: ["ignore", "pipe", "pipe", ...(conAudio ? ["pipe"] : [])],
     windowsHide: true
   });
+  if (conAudio) {
+    traductor.conectar(id, /bilivideo|bilibili/.test(hostOf(source)) || /live-bvc/.test(source) ? "zh" : "ko", ffmpeg.stdio[3]);
+  }
 
   let failed = "";
   ffmpeg.stderr.on("data", (chunk) => {
@@ -323,6 +336,7 @@ function pipeFfmpeg(res, args) {
   const stop = () => { try { ffmpeg.kill("SIGKILL"); } catch { /* ya murió */ } };
   res.on("close", stop);
   ffmpeg.on("exit", (code) => {
+    if (/does not contain any stream/.test(failed)) sinAudio.add(source);
     if (code && code !== 0 && !res.writableEnded) {
       console.error("ffmpeg terminó con código", code, failed.slice(0, 300));
     }
@@ -353,7 +367,7 @@ function startStreamServer() {
       return;
     }
 
-    pipeFfmpeg(res, ffmpegArgs(source));
+    pipeFfmpeg(res, ffmpegArgs(source), source, url.searchParams.get("_r"));
   });
 
   // Puerto efímero y solo en loopback: nadie de fuera llega aquí.
@@ -515,6 +529,18 @@ ipcMain.handle("vod-open", async (_event, source, seconds) => {
 // ¿Está ffmpeg disponible? Si no, la interfaz vuelve a hls.js.
 ipcMain.handle("has-ffmpeg", () => fs.existsSync(findBinary("ffmpeg.exe")));
 
+// ------------------------------------------------- traducción en vivo
+
+ipcMain.handle("trad-disponible", () => instalador.estado());
+ipcMain.handle("trad-activar", (_event, segundo) => traductor.activar(segundo));
+ipcMain.handle("trad-desactivar", () => traductor.desactivar());
+const avisarTraduccion = (msg) => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("trad", msg);
+};
+traductor.alAvisar(avisarTraduccion);
+instalador.alAvisar(avisarTraduccion);
+app.on("will-quit", () => { traductor.desactivar(); instalador.cerrar(); });
+
 // ---------------------------------------------------------------- ventana
 
 function createWindow() {
@@ -565,6 +591,9 @@ app.whenReady().then(() => {
   });
 
   createWindow();
+
+  // En un PC sin el traductor, lo instala en segundo plano (ver instalador.js).
+  instalador.iniciar().catch((err) => console.error("Instalador del traductor:", err));
 
   // Actualizaciones desde GitHub (ver actualizador.js y arranque.js).
   try { require("./actualizador").iniciar(() => mainWindow); }

@@ -412,6 +412,16 @@ body.theater .watch-info { display: none; }
   background: #000;
 }
 
+/* Subtítulos de la traducción (pista nativa: también a pantalla completa). */
+.stage video::cue {
+  background: rgba(10, 11, 14, 0.82);
+  color: #efe9dc;
+  font-family: "Segoe UI", sans-serif;
+}
+.btn.trad.on { color: var(--accent); border-color: var(--accent-line); }
+.btn.trad.cargando { opacity: 0.65; }
+.btn.trad[hidden] { display: none; }
+
 .stage-overlay {
   position: absolute;
   inset: 0;

@@ -33,5 +33,11 @@ contextBridge.exposeInMainWorld("PLATFORM", {
 
   // Directos pasados: abre un VOD en el segundo pedido (el salto lo resuelve
   // el proceso principal recortando el playlist).
-  vodOpen: (source, seconds) => ipcRenderer.invoke("vod-open", source, seconds)
+  vodOpen: (source, seconds) => ipcRenderer.invoke("vod-open", source, seconds),
+
+  // Traducción en vivo: subtítulos en español a partir del audio.
+  traduccionDisponible: () => ipcRenderer.invoke("trad-disponible"),
+  traducir: (seconds) => ipcRenderer.invoke("trad-activar", seconds),
+  dejarDeTraducir: () => ipcRenderer.invoke("trad-desactivar"),
+  alTraducir: (fn) => ipcRenderer.on("trad", (_event, msg) => fn(msg))
 });

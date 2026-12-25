@@ -55,7 +55,7 @@ function archivos(dir, rel = "") {
 // ¿El código descargado es igual al que está corriendo? (solo lo que usa la app)
 function igualQueActual(nueva) {
   const actual = global.CHZZK_BASE || path.join(__dirname);
-  const usados = (f) => /^(main\.js|preload\.js|actualizador\.js|renderer[\\/]|icons[\\/])/.test(f);
+  const usados = (f) => /^(main\.js|preload\.js|actualizador\.js|traductor\.(js|py)|instalador\.js|renderer[\\/]|icons[\\/])/.test(f);
   const a = archivos(nueva).filter(usados), b = archivos(actual).filter(usados);
   if (a.length !== b.length) return false;
   return a.every((f) => {
