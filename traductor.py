@@ -61,6 +61,9 @@ GLOSARIO = {
     "反击": "counter", "破防": "romper defensa", "爆发": "burst", "辅助": "support", "输出": "DPS", "副本": "raid",
 }
 
+PROBAR = os.environ.get("VIGIA_PROBAR") == "1"      # el instalador: cargar todo una vez y salir
+SOLO_CPU = os.environ.get("VIGIA_CPU") == "1"       # la gráfica se colgó al cargar
+
 _candado = threading.Condition()
 _flujo = {"id": None, "idioma": "ko", "t0": 0.0, "vez": 0, "trozos": []}
 _modelo = NORMAL
@@ -90,7 +93,7 @@ def salir():
 
 def salida_de(*orden):
     return subprocess.run(orden, capture_output=True, text=True, errors="replace", timeout=15,
-                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+                          stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
 
 
 def jugando():
@@ -213,7 +216,7 @@ def leer_en_voz_alta():
 
 def transcribir(whisper, audio, idioma):
     segmentos, _ = whisper.transcribe(
-        audio, language=idioma, beam_size=3, condition_on_previous_text=False,
+        audio, language=idioma, beam_size=1 if whisper.model.device == "cpu" else 3, condition_on_previous_text=False,
         initial_prompt=PISTA[idioma], without_timestamps=True, temperature=0.0)
     partes = [s.text.strip() for s in segmentos
               if s.avg_logprob > -1.0 and s.compression_ratio < 2.4
@@ -228,9 +231,29 @@ def transcribir(whisper, audio, idioma):
     return texto
 
 
+def cargar_whisper(carpeta):
+    """La gráfica si se puede; si no (sin float16, sin soporte, sin memoria), la CPU."""
+    from faster_whisper import WhisperModel
+    intentos = [("cuda", "int8_float16"), ("cuda", "int8")]
+    if SOLO_CPU:
+        intentos = []
+    for aparato, tipo in intentos + [("cpu", "int8")]:
+        try:
+            w = WhisperModel(carpeta, device=aparato, compute_type=tipo, cpu_threads=min(8, os.cpu_count() or 4))
+            # Solo al usarlo se sabe si las librerías de CUDA sirven en esta gráfica.
+            transcribir(w, np.zeros(SR, np.float32), "ko")
+            print(f"whisper en {aparato} {tipo}", file=sys.stderr, flush=True)
+            return w, aparato
+        except Exception as e:
+            error = e
+            print(f"whisper en {aparato} {tipo}: {e!r}", file=sys.stderr, flush=True)
+    raise error
+
+
 def main():
     global _modelo
-    threading.Thread(target=leer_entrada, daemon=True).start()
+    if not PROBAR:
+        threading.Thread(target=leer_entrada, daemon=True).start()
 
     emitir(estado="cargando", texto="Cargando reconocimiento de voz…")
     try:
@@ -242,7 +265,15 @@ def main():
             if os.path.isdir(d):
                 os.add_dll_directory(d)
                 os.environ["PATH"] = d + os.pathsep + os.environ["PATH"]
-    from faster_whisper import WhisperModel, download_model
+        # Visual C++: en un Windows recién puesto no está (paquete msvc-runtime).
+        if not os.path.exists(os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "msvcp140.dll")):
+            import ctypes
+            for dll in ("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll", "msvcp140_1.dll"):
+                for d in (sys.prefix, os.path.join(sys.prefix, "Scripts")):
+                    if os.path.exists(os.path.join(d, dll)):
+                        ctypes.CDLL(os.path.join(d, dll))
+                        break
+    from faster_whisper import download_model
     from faster_whisper.vad import VadOptions, get_speech_timestamps
     # Carpeta normal en vez del caché de HuggingFace: ese usa enlaces simbólicos,
     # que en Windows fallan sin permisos de administrador (WinError 1314).
@@ -251,10 +282,7 @@ def main():
         emitir(estado="cargando", texto="Descargando el modelo de voz (1,6 GB, solo la primera vez)…")
         download_model(WHISPER, output_dir=carpeta)
         open(os.path.join(carpeta, "listo"), "w").close()
-    try:
-        whisper = WhisperModel(carpeta, device="cuda", compute_type="int8_float16")
-    except ValueError:      # gráficas sin float16 eficiente (GTX 10xx)
-        whisper = WhisperModel(carpeta, device="cuda", compute_type="int8")
+    whisper, aparato = cargar_whisper(carpeta)
     vad = VadOptions(min_silence_duration_ms=int(SILENCIO * 1000), speech_pad_ms=120)
 
     emitir(estado="cargando", texto="Cargando el modelo de traducción…")
@@ -275,10 +303,13 @@ def main():
     except Exception as e:
         emitir(estado="error", texto=f"Ollama no responde o no tiene el modelo {_modelo}: {e}")
         salir()
-    transcribir(whisper, np.zeros(SR, np.float32), "ko")   # calienta CUDA
+    if PROBAR:
+        emitir(estado="probado", texto=aparato)
+        salir()
     threading.Thread(target=vigilar_juego, args=(apurada,), daemon=True).start()
     threading.Thread(target=leer_en_voz_alta, daemon=True).start()
-    emitir(estado="listo", texto="Traducción activada" + (" (modelo ligero)" if _modelo == LIGERO != NORMAL else ""), modelo=_modelo)
+    emitir(estado="listo", texto="Traducción activada" + (" (modelo ligero)" if _modelo == LIGERO != NORMAL else "")
+           + (" (voz en el procesador: irá más lento)" if aparato == "cpu" else ""), modelo=_modelo)
 
     # "vez" cambia también al saltar dentro del mismo flujo.
     vez, ident, idioma, base = 0, None, "ko", 0.0

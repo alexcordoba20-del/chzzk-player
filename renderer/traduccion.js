@@ -14,6 +14,8 @@ const T = {
   pista: null,
   flujo: "",
   botones: null,
+  desde: 0,               // cuándo empezó a cargar
+  fallo: false,
   instalando: null,       // { texto, pct } mientras se instala en segundo plano
   avisar: () => {}
 };
@@ -46,6 +48,7 @@ function recibir(m) {
   if (m.estado) {
     if (m.estado === "parado" || m.estado === "error") {
       T.activo = false;
+      T.fallo = true;
       limpiar();
     }
     // Un "aviso" (una frase perdida) no cambia nada ni merece molestar.
@@ -164,7 +167,19 @@ export const volumenElegido = (video) =>
 
 // ------------------------------------------------------------- botones
 
+let reloj = null;
+
 function pintar(cargando = false) {
+  clearInterval(reloj);
+  if (cargando) {
+    if (!T.desde) T.desde = Date.now();
+    reloj = setInterval(() => {
+      const seg = Math.round((Date.now() - T.desde) / 1000);
+      if (T.botones && seg >= 5) T.botones.sub.textContent = `Cargando… ${seg} s`;
+    }, 1000);
+  } else {
+    T.desde = 0;
+  }
   if (!T.botones) return;
   const { sub, voz, cual } = T.botones;
   sub.classList.toggle("on", T.activo);
@@ -175,6 +190,7 @@ function pintar(cargando = false) {
     : inst ? "Instalando…" + (inst.pct == null ? "" : ` ${inst.pct} %`)
     : "Traducir";
   sub.title = inst ? inst.texto : "Subtítulos en español de lo que dice (c)";
+  T.botones.fallo.hidden = !T.fallo || T.activo;
   voz.hidden = !T.activo;
   cual.hidden = !T.activo || !T.voz;
   voz.classList.toggle("on", T.voz);
@@ -191,6 +207,7 @@ export async function alternarTraduccion() {
     return T.avisar("Traducción desactivada");
   }
   T.activo = true;
+  T.fallo = false;
   T.pista.mode = "showing";
   pintar(true);
   try {
@@ -242,7 +259,8 @@ export async function montarTraduccion(video, bar, antesDe) {
   };
   T.botones = {
     sub: boton("Traducir", "Subtítulos en español de lo que dice (c)", () => void alternarTraduccion()),
-    voz: boton("Voz", "Leer la traducción en voz alta", alternarVoz)
+    voz: boton("Voz", "Leer la traducción en voz alta", alternarVoz),
+    fallo: boton("Ver fallo", "Abrir la carpeta con el registro (traductor.log)", () => PLATFORM.verRegistro())
   };
   bar.insertBefore(T.botones.sub, antesDe && antesDe.parentNode === bar ? antesDe : null);
   const cual = document.createElement("select");
@@ -259,7 +277,7 @@ export async function montarTraduccion(video, bar, antesDe) {
     mandarVoz();
   });
   T.botones.cual = cual;
-  T.botones.sub.after(T.botones.voz, cual);
+  T.botones.sub.after(T.botones.fallo, T.botones.voz, cual);
   mandarVoz();
   pintar(T.activo && !T.listo);
 }

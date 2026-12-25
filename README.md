@@ -223,6 +223,10 @@ necesario a `%LOCALAPPDATA%\Vigia\traductor` (unos 8 GB), sin permisos de
 administrador; si se corta, sigue al volver a abrir. En PCs sin gráfica
 compatible los botones no aparecen.
 
+Si la gráfica falla o se queda colgada al cargar, el reconocimiento de voz pasa solo
+al procesador (unos 5 s por frase: los subtítulos llegan tarde). Lo que ocurre
+queda en `%LOCALAPPDATA%\Vigia\traductor.log`; el botón **Ver fallo** lo abre.
+
 Si existe `Herramientas\WhisperX\venv` se usa ese entorno con el Ollama del
 sistema. Se cambia con las variables `VIGIA_PYTHON`, `VIGIA_MODELO`,
 `VIGIA_MODELO_LIGERO`, `VIGIA_OLLAMA` y `VIGIA_WHISPER`; `VIGIA_DATOS`,

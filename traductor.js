@@ -75,23 +75,41 @@ function activar(segundo) {
   }
 }
 
-function lanzar() {
-  // Dentro de app.asar Python no puede leerlo, así que se saca a disco.
-  const guion = path.join(app.getPath("userData"), "traductor.py");
-  fs.writeFileSync(guion, fs.readFileSync(path.join(__dirname, "traductor.py")));
+const SIN_RESPUESTA = 180000;   // ms callado durante la carga = colgado
+
+function lanzar(cpu = false) {
+  const { registrar } = instalador;
+  const guion = instalador.sacarGuion(app.getPath("userData"));
+  registrar("arranca", app.getVersion(), path.basename(__dirname), cpu ? "(solo CPU)" : "");
 
   const { python, env, ollama } = instalador.entorno();
   const p = spawn(python, ["-u", guion], {
     windowsHide: true,
     stdio: ["pipe", "pipe", "pipe"],
-    env: { ...process.env, ...env, PYTHONUTF8: "1", HF_HUB_DISABLE_SYMLINKS_WARNING: "1" }
+    env: { ...process.env, ...env, PYTHONUTF8: "1", VIGIA_CPU: cpu ? "1" : "", HF_HUB_DISABLE_SYMLINKS_WARNING: "1" }
   });
   proceso = p;
   enviar({ voz });
   // Que nunca le quite CPU al juego ni al vídeo.
   try { os.setPriority(p.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* ya murió */ }
   // traductor.py espera a que responda; arranca a la vez que carga Whisper.
-  if (ollama) instalador.arrancarOllama().catch((err) => console.error("traductor:", err.message));
+  if (ollama) instalador.arrancarOllama().catch((err) => registrar(err));
+
+  // Una gráfica no compatible puede matar el proceso o dejarlo colgado al cargar:
+  // en ambos casos se prueba una vez más con el reconocimiento en la CPU.
+  let cargado = false;
+  let etapa = "";
+  let explicado = false;   // traductor.py ya contó el error
+  let reloj = null;
+  const vigilar = () => {
+    clearTimeout(reloj);
+    if (cargado) return;
+    reloj = setTimeout(() => {
+      registrar("colgado en:", etapa);
+      p.kill();
+    }, SIN_RESPUESTA);
+  };
+  vigilar();
 
   let cola = "";
   p.stdout.setEncoding("utf8");
@@ -100,20 +118,33 @@ function lanzar() {
     const lineas = (cola + texto).split("\n");
     cola = lineas.pop();
     for (const l of lineas) {
-      try { avisar(JSON.parse(l)); } catch { /* salida de alguna librería */ }
+      let m;
+      try { m = JSON.parse(l); } catch { registrar("python:", l); continue; }
+      if (m.estado) {
+        registrar(m.estado, m.texto);
+        etapa = m.texto;
+        if (m.estado === "error") explicado = true;
+        if (m.estado === "listo") cargado = true;
+        vigilar();
+      }
+      avisar(m);
     }
   });
-  let errores = "";
   p.stderr.setEncoding("utf8");
-  p.stderr.on("data", (t) => { errores = (errores + t).slice(-2000); });
+  p.stderr.on("data", (t) => registrar("python:", t));
   p.stdin.on("error", () => { /* murió: lo cuenta 'close' */ });
 
   const fin = (motivo) => {
+    clearTimeout(reloj);
     if (proceso !== p) return;
     proceso = null;
+    registrar("cerrado:", motivo, "en:", etapa);
+    if (!cargado && !cpu && /voz/.test(etapa)) {
+      avisar({ estado: "cargando", texto: "La gráfica no responde: pruebo con el procesador…" });
+      return lanzar(true);
+    }
     activo = false;
-    console.error("traductor:", motivo, errores);
-    avisar({ estado: "parado", texto: "El traductor se ha cerrado" });
+    if (!explicado) avisar({ estado: "parado", texto: "El traductor se ha cerrado. Pulsa «Ver fallo» para ver el motivo." });
   };
   p.on("error", (err) => fin(err.message));
   p.on("close", (code) => {

@@ -28,8 +28,8 @@ const URL_OLLAMA = `http://127.0.0.1:${PUERTO}`;
 
 // Versiones fijas y con su huella: se instala exactamente lo que se probó.
 // Al cambiar algo de aquí, subir ENTORNO para que los PCs ya instalados se pongan al día.
-const ENTORNO = 3;
-const VENV = 2;           // subir solo si cambia PAQUETES: rehace el entorno de Python
+const ENTORNO = 4;
+const VENV = 3;           // subir solo si cambia PAQUETES: rehace el entorno de Python
 const UV = {
   url: "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip",
   sha: "4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f"
@@ -38,8 +38,10 @@ const OLLAMA_ZIP = {
   url: "https://github.com/ollama/ollama/releases/download/v0.40.26/ollama-windows-amd64.zip",
   sha: "29af00634c3e9122d0c48bc4973b96b5a1fd62ce359b0a25043c36c522bfc891"
 };
-const PAQUETES = ["faster-whisper==1.2.1", "ctranslate2==4.9.0", "nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10",
-  "supertonic==1.3.1"];
+// cuDNN 9.9 y cuBLAS 12.8 a propósito: las siguientes ya no valen para las GTX 10,
+// y las anteriores no valen para las RTX 50.
+const PAQUETES = ["faster-whisper==1.2.1", "ctranslate2==4.9.0", "nvidia-cublas-cu12==12.8.4.1", "nvidia-cudnn-cu12==9.9.0.52",
+  "supertonic==1.3.1", "msvc-runtime==14.51.36231"];
 const WHISPER = "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/";
 const WHISPER_SHA = "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da";
 
@@ -51,6 +53,19 @@ const VRAM_MIN = 3800;    // MiB
 const RETIRADOS = ["gemma4:12b", "gemma4:e4b", "gemma4:e2b", "hf.co/tencent/Hy-MT3-7B-GGUF:Q4_K_M"];
 const DRIVER_MIN = 550;
 const GB_LIBRES = 12;     // ocupa unos 8; el resto es margen y los zips sin borrar
+
+// Registro para saber qué pasó en un PC que no tenemos delante.
+const REGISTRO = path.join(path.dirname(DIR), "traductor.log");
+function registrar(...partes) {
+  const linea = partes.map((x) => (x instanceof Error ? x.stack : String(x))).join(" ").trim();
+  if (!linea) return;
+  console.log("traductor:", linea);
+  try {
+    fs.mkdirSync(path.dirname(REGISTRO), { recursive: true });
+    if (fs.existsSync(REGISTRO) && fs.statSync(REGISTRO).size > 1e6) fs.renameSync(REGISTRO, REGISTRO + ".viejo");
+    fs.appendFileSync(REGISTRO, `${new Date().toISOString()} ${linea}\n`);
+  } catch { /* sin registro, pero que siga */ }
+}
 
 let avisar = () => {};
 let grafica = false;      // ¿vale la gráfica de este PC?
@@ -84,9 +99,10 @@ const estado = () => ({
 
 function mirarGrafica() {
   return new Promise((resolve) => {
-    execFile("nvidia-smi", ["--query-gpu=memory.total,driver_version", "--format=csv,noheader,nounits"],
+    execFile("nvidia-smi", ["--query-gpu=memory.total,driver_version,name", "--format=csv,noheader,nounits"],
       { windowsHide: true, timeout: 15000 }, (err, salida) => {
         if (err) { motivo = "Hace falta una gráfica NVIDIA para traducir."; return resolve(false); }
+        registrar("gráfica:", salida.trim());
         const tarjetas = salida.trim().split(/\r?\n/).map((l) => l.split(",").map((x) => parseFloat(x)));
         const [mib, driver] = tarjetas.sort((a, b) => b[0] - a[0])[0];
         const memoria = Number(process.env.VIGIA_VRAM) || mib;
@@ -101,6 +117,7 @@ function mirarGrafica() {
 }
 
 function progreso(texto, pct = null) {
+  if (!ultimo || ultimo.texto !== texto) registrar("instalando:", texto);
   ultimo = { estado: "instalando", texto, pct };
   avisar(ultimo);
 }
@@ -208,10 +225,10 @@ async function responde() {
 async function arrancarOllama() {
   if (await responde()) return;
   servidor = spawn(OLLAMA, ["serve"], {
-    windowsHide: true, stdio: "ignore",
+    windowsHide: true, stdio: ["ignore", "ignore", fs.openSync(path.join(DIR, "ollama.log"), "w")],
     env: { ...process.env, OLLAMA_HOST: `127.0.0.1:${PUERTO}`, OLLAMA_MODELS: path.join(DIR, "ollama-modelos") }
   });
-  servidor.on("error", () => {});
+  servidor.on("error", (err) => registrar("ollama:", err));
   for (let i = 0; i < 60; i++) {
     if (await responde()) return;
     await new Promise((r) => setTimeout(r, 500));
@@ -244,6 +261,31 @@ async function bajarModelo(modelo) {
     }
   }
   if (!bien) throw new Error("la descarga del modelo se cortó");
+}
+
+// Python no puede leer dentro de app.asar, así que el guion se saca a disco.
+function sacarGuion(carpeta) {
+  const guion = path.join(carpeta, "traductor.py");
+  fs.mkdirSync(carpeta, { recursive: true });
+  fs.writeFileSync(guion, fs.readFileSync(path.join(__dirname, "traductor.py")));
+  return guion;
+}
+
+// Carga todo una vez, como al pulsar Traducir. La primera carga es la lenta (el
+// antivirus revisa gigas de librerías, CUDA prepara su caché): mejor aquí.
+function probar() {
+  return new Promise((resolve) => {
+    const p = spawn(PYTHON, ["-u", sacarGuion(DIR)], {
+      windowsHide: true, stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, VIGIA_OLLAMA: URL_OLLAMA, VIGIA_MODELO: MODELO, VIGIA_MODELO_LIGERO: MODELO, VIGIA_PROBAR: "1", PYTHONUTF8: "1" }
+    });
+    hijo = p;
+    const reloj = setTimeout(() => { registrar("prueba: no acaba en 10 min"); matar(p); }, 600000);
+    p.stdout.on("data", (d) => registrar("prueba:", d));
+    p.stderr.on("data", (d) => registrar("prueba:", d));
+    p.on("error", (err) => registrar("prueba:", err));
+    p.on("close", (code) => { clearTimeout(reloj); hijo = null; registrar("prueba: código", code); resolve(); });
+  });
 }
 
 // ----------------------------------------------------------- instalación
@@ -317,6 +359,8 @@ async function instalar() {
     for (const model of RETIRADOS) {
       await fetch(URL_OLLAMA + "/api/delete", { method: "DELETE", body: JSON.stringify({ model }) }).catch(() => {});
     }
+    progreso("Comprobando que todo funciona (la primera vez tarda)");
+    await probar();
     pararOllama();
 
     fs.writeFileSync(LISTO, JSON.stringify({ entorno: ENTORNO, modelo: MODELO, fecha: new Date().toISOString() }));
@@ -325,7 +369,7 @@ async function instalar() {
   } catch (err) {
     pararOllama();
     enCurso = false;
-    console.error("Instalador del traductor:", err);
+    registrar("instalación:", err);
     avisar({ estado: "instalacion-error", texto: `No se pudo instalar el traductor: ${err.message}. Se reintentará al abrir la app.` });
   } finally {
     enCurso = false;
@@ -348,6 +392,7 @@ function cerrar() {
 }
 
 module.exports = {
+  registrar, sacarGuion, REGISTRO,
   iniciar, instalar, entorno, estado, arrancarOllama, pararOllama, cerrar,
   alAvisar: (fn) => { avisar = fn; }
 };
