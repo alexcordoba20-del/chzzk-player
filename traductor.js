@@ -19,7 +19,7 @@ let avisar = () => {};
 let proceso = null;
 let grifo = null;        // audio del stream que se está viendo
 let activo = false;
-let voz = null;          // "M1", "F2"… o null si no se lee en alto
+let voz = null;          // "alvaro", "dave"… o null si no se lee en alto
 
 // También mientras se instala: así, al terminar, el directo abierto ya tiene audio.
 const disponible = () => instalador.estado().visible;
@@ -162,7 +162,7 @@ function desactivar() {
 }
 
 function ponerVoz(nombre) {
-  voz = /^[MF][1-5]$/.test(nombre || "") ? nombre : null;
+  voz = /^[a-z]{3,12}$/.test(nombre || "") ? nombre : null;
   enviar({ voz });
 }
 

@@ -3,12 +3,13 @@
 # Lo lanza traductor.js. Protocolo, una línea JSON por mensaje:
 #   entra:  {"flujo": id, "idioma": "ko"|"zh", "t0": s}   empieza otro audio
 #           {"flujo": id, "pcm": base64}                  s16le mono 16 kHz
-#           {"voz": "M1"|null}                            leer en voz alta
+#           {"voz": "alvaro"|null}                        leer en voz alta
 #   sale:   {"estado": "...", "texto": "..."}
 #           {"flujo": id, "ini": s, "fin": s, "original": "...", "texto": "..."}
-#           {"flujo": id, "frase": n, "wav": base64}      la voz de esa frase
+#           {"flujo": id, "frase": n, "audio": base64, "tipo": "audio/…"}  la voz de esa frase
 # Al cerrarse stdin, suelta la VRAM y termina.
 
+import asyncio
 import base64
 import io
 import json
@@ -189,29 +190,64 @@ def traducir(texto, previas):
     return " ".join(r.split())
 
 
+# Todas con acento de España, comprobado midiendo que distinguen "caza" de "casa".
+# Las de Microsoft suenan más humanas, pero mandan el texto traducido a internet;
+# las de Piper van en la CPU de este PC. (modelo, nº de hablante) de Piper:
+VOCES_LOCALES = {"dave": ("davefx", None), "hombre": ("sharvard", 0), "mujer": ("sharvard", 1)}
+# (voz de Microsoft, suplente local si no hay conexión)
+VOCES_RED = {"alvaro": ("es-ES-AlvaroNeural", "dave"), "elvira": ("es-ES-ElviraNeural", "mujer"),
+             "ximena": ("es-ES-XimenaNeural", "mujer")}
+
+
+def voz_de_red(texto, voz, velocidad):
+    import edge_tts
+
+    async def pedir():
+        datos = b""
+        async for trozo in edge_tts.Communicate(texto, voz, rate=f"+{round((velocidad - 1) * 100)}%").stream():
+            if trozo["type"] == "audio":
+                datos += trozo["data"]
+        return datos
+    return asyncio.run(asyncio.wait_for(pedir(), 6))
+
+
+def voz_local(texto, voz, velocidad, cargadas={}):
+    from piper_tts import PiperVoice, SynthesisConfig
+    import soundfile
+    modelo, hablante = VOCES_LOCALES[voz]
+    if modelo not in cargadas:
+        cargadas[modelo] = PiperVoice.load(os.path.join(sys.prefix, "..", "modelos", "piper", modelo + ".onnx"))
+    trozos = list(cargadas[modelo].synthesize(texto, SynthesisConfig(speaker_id=hablante, length_scale=1 / velocidad)))
+    wav = io.BytesIO()
+    soundfile.write(wav, np.concatenate([t.audio_float_array for t in trozos]), trozos[0].sample_rate,
+                    format="WAV", subtype="PCM_16")
+    return wav.getvalue()
+
+
 def leer_en_voz_alta():
-    """Supertonic 3 en la CPU: no gasta nada de gráfica."""
-    tts, estilos = None, {}
+    sin_red_hasta = 0
     while True:
         flujo, frase, texto, hueco = _por_leer.get()
         voz = _voz
-        if not voz or flujo != _flujo["id"] or _por_leer.qsize() > 2:
+        if not voz or flujo != _flujo["id"] or _por_leer.qsize() > 2 or not re.search(r"\w", texto):
             continue
+        # Unas 15 letras por segundo a velocidad 1: si no cabe, habla más deprisa.
+        velocidad = min(1.4, max(1.1, len(texto) / 15 / max(hueco, 1)))
         try:
-            if tts is None:
-                from supertonic import TTS
-                import soundfile
-                tts = TTS(model_dir=os.path.join(sys.prefix, "..", "modelos", "supertonic-3"), intra_op_num_threads=4)
-            if voz not in estilos:
-                estilos[voz] = tts.get_voice_style(voice_name=voz)
-            # Unas 15 letras por segundo a velocidad 1: si no cabe, habla más deprisa.
-            velocidad = min(1.4, max(1.1, len(texto) / 15 / max(hueco, 1)))
-            onda, _ = tts.synthesize(texto, voice_style=estilos[voz], lang="es", speed=velocidad)
-            wav = io.BytesIO()
-            soundfile.write(wav, onda.reshape(-1), tts.sample_rate, format="WAV", subtype="PCM_16")
-            emitir(flujo=flujo, frase=frase, wav=base64.b64encode(wav.getvalue()).decode())
+            audio, tipo = None, "audio/mpeg"
+            if voz in VOCES_RED:
+                nombre, voz = VOCES_RED[voz]
+                if time.time() > sin_red_hasta:
+                    try:
+                        audio = voz_de_red(texto, nombre, velocidad)
+                    except Exception as e:
+                        sin_red_hasta = time.time() + 60
+                        print(f"voz de internet: {e!r}; uso la local", file=sys.stderr, flush=True)
+            if not audio:
+                audio, tipo = voz_local(texto, voz, velocidad), "audio/wav"
+            emitir(flujo=flujo, frase=frase, audio=base64.b64encode(audio).decode(), tipo=tipo)
         except Exception as e:
-            emitir(estado="aviso", texto=f"Voz: {e}")
+            emitir(estado="aviso", texto=f"Voz: {e!r}")
 
 
 def transcribir(whisper, audio, idioma):

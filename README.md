@@ -199,13 +199,15 @@ a `false` en todos.)
 
 Botón **Traducir** (o tecla `c`): subtítulos en español de lo que dice el
 streamer, en directos de CHZZK (coreano), Bilibili (chino) y directos pasados.
-**Voz** los lee además en voz alta, con diez voces a elegir, y baja el directo
-mientras habla.
+**Voz** los lee en voz alta, con seis voces de España a elegir, y baja el directo mientras
+habla; **Subtítulos** los oculta para dejar solo la voz.
 
-Todo es local, no sale nada a internet: ffmpeg saca una copia del audio
+El reconocimiento y la traducción son locales: ffmpeg saca una copia del audio
 (`pipeFfmpeg`), `traductor.py` la transcribe con Whisper large-v3-turbo, la
-traduce con Hy-MT3 (Tencent) en Ollama y la lee con Supertonic 3, en la CPU. El
-audio se toma por delante de lo que se está viendo, así que el subtítulo suele
+traduce con Hy-MT3 (Tencent) en Ollama. La voz tiene dos grupos: Álvaro, Elvira y
+Ximena son de Microsoft y **mandan el texto traducido a internet** (`edge-tts`,
+servicio no oficial: si falla, entra una local); las demás son de Piper y van en
+la CPU. El audio se toma por delante de lo que se está viendo, así que el subtítulo suele
 salir a tiempo con la frase.
 
 | | Modelo | VRAM total |

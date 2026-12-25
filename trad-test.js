@@ -30,12 +30,14 @@ app.whenReady().then(async () => {
   }
   await js(`window.__l = []; PLATFORM.alTraducir((m) => {
     const v = document.querySelector('video');
-    window.__l.push({ ...m, wav: m.wav && m.wav.length, t: +v.currentTime.toFixed(1), reloj: Date.now() });
+    window.__l.push({ ...m, audio: m.audio && m.audio.length, t: +v.currentTime.toFixed(1), reloj: Date.now() });
   }); document.querySelector('video').muted = true; document.querySelector('.btn.trad').click(); 1`);
   // VOZ=1: enciende la voz y anota el volumen más bajo mientras habla.
   if (process.env.VOZ) await js(`window.__v = { hablo: 0, min: 1 }; localStorage.setItem('trad-voz', '0');
-    [...document.querySelectorAll('.btn.trad')][1].click();
+    [...document.querySelectorAll('.btn.trad')].find((b) => b.textContent === 'Voz').click();
     setInterval(() => { if (document.querySelector("video").dataset.volumen) { __v.hablo++; __v.min = Math.min(__v.min, document.querySelector('video').volume); } }, 200); 1`);
+  // SOLOVOZ=1: además quita los subtítulos.
+  if (process.env.SOLOVOZ) await js("[...document.querySelectorAll('.btn.trad')].find((b) => b.textContent === 'Subtítulos').click(); 1");
   const t0 = Date.now();
   let foto = false;
   let lineas = [];
@@ -52,12 +54,17 @@ app.whenReady().then(async () => {
   for (const l of lineas.filter((x) => x.estado)) console.log(((l.reloj - t0) / 1000).toFixed(1) + "s", l.estado, l.texto);
   for (const l of lineas.filter((x) => x.nota)) console.log(((l.reloj - t0) / 1000).toFixed(1) + "s nota:", l.nota);
   const f = lineas.filter((l) => l.texto && l.flujo);
-  const w = lineas.filter((l) => l.wav);
-  if (w.length) console.log("audios:", w.length, "margen de cada uno:", w.map((x) => { const c = f.find((y) => y.frase === x.frase); return (c.ini - x.t).toFixed(1); }).join(" "));
+  const w = lineas.filter((l) => l.audio);
+  if (w.length) console.log("audios:", w.length, [...new Set(w.map((x) => x.tipo))].join(), "margen de cada uno:", w.map((x) => { const c = f.find((y) => y.frase === x.frase); return (c.ini - x.t).toFixed(1); }).join(" "));
   for (const l of f) console.log(`${l.ini}-${l.fin} margen ${(l.ini - l.t).toFixed(1)}s [${l.ms}ms] ${l.original} => ${l.texto}`);
   const b = await js("(() => { const v = document.querySelector('video'); return { t: v.currentTime, colchon: v.buffered.length ? v.buffered.end(v.buffered.length-1) - v.currentTime : 0, cues: v.textTracks[0].cues.length }; })()");
   console.log(JSON.stringify(b), 'cortes:', await js("window.__c.join(' ')") || 'ninguno');
   if (process.env.VOZ) console.log('voz:', await js('JSON.stringify(__v)'));
+  // Los dos botones: solo voz, solo subtítulos, ambos, y nunca ninguno.
+  const pulsar = (n) => js(`(() => { [...document.querySelectorAll('.btn.trad')].find((b) => b.textContent === '${n}').click();
+    const on = (x) => [...document.querySelectorAll('.btn.trad')].find((b) => b.textContent === x).classList.contains('on');
+    return 'subtítulos ' + on('Subtítulos') + ' (' + document.querySelector('video').textTracks[0].mode + '), voz ' + on('Voz'); })()`);
+  for (const n of ["Subtítulos", "Voz", "Voz", "Subtítulos", "Subtítulos"]) console.log("pulso", n, "->", await pulsar(n));
   const ok = f.length > 0 && b.cues > 0;
   console.log(ok ? "RESULTADO: correcto" : "RESULTADO: sin subtítulos");
   app.quit();

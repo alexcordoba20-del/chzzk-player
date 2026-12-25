@@ -28,8 +28,8 @@ const URL_OLLAMA = `http://127.0.0.1:${PUERTO}`;
 
 // Versiones fijas y con su huella: se instala exactamente lo que se probó.
 // Al cambiar algo de aquí, subir ENTORNO para que los PCs ya instalados se pongan al día.
-const ENTORNO = 4;
-const VENV = 3;           // subir solo si cambia PAQUETES: rehace el entorno de Python
+const ENTORNO = 5;
+const VENV = 4;           // subir solo si cambia PAQUETES
 const UV = {
   url: "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip",
   sha: "4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f"
@@ -41,9 +41,16 @@ const OLLAMA_ZIP = {
 // cuDNN 9.9 y cuBLAS 12.8 a propósito: las siguientes ya no valen para las GTX 10,
 // y las anteriores no valen para las RTX 50.
 const PAQUETES = ["faster-whisper==1.2.1", "ctranslate2==4.9.0", "nvidia-cublas-cu12==12.8.4.1", "nvidia-cudnn-cu12==9.9.0.52",
-  "supertonic==1.3.1", "msvc-runtime==14.51.36231"];
+  "edge-tts==7.4.2", "piper-tts==1.9.2", "soundfile", "msvc-runtime==14.51.36231"];
 const WHISPER = "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/";
 const WHISPER_SHA = "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da";
+
+// Voces locales de España, como (carpeta/archivo, nombre nuestro, huella).
+const PIPER = "https://huggingface.co/rhasspy/piper-voices/resolve/6f75de497640247e030d7607ac2a5fe335b6f8e9/es/es_ES/";
+const VOCES = [
+  ["davefx/medium/es_ES-davefx-medium.onnx", "davefx.onnx", "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07"],
+  ["sharvard/medium/es_ES-sharvard-medium.onnx", "sharvard.onnx", "234dc4cf0fdb53ccb76b9b2c4d7ef1330364762674c1b78c1b62d8608c528a54"]
+];
 
 // Aquí siempre el modelo ligero (1,8 GB en uso; con Whisper, unos 3,4). El de 7B
 // es solo para el PC de Alex, que usa su propio entorno (PYTHON_PROPIO).
@@ -329,8 +336,14 @@ async function instalar() {
     const marca = path.join(DIR, "venv", `paquetes-${VENV}`);
     if (!fs.existsSync(marca)) {
       progreso("Instalando el reconocimiento de voz");
-      await ejecutar(uv, ["venv", "--python", "3.12", "--clear", path.join(DIR, "venv")], uvEnv);
-      await ejecutar(uv, ["pip", "install", "--python", PYTHON, ...PAQUETES], uvEnv);
+      // Si ya hay entorno, uv solo baja lo que cambie. Si se estropea, se rehace.
+      const nuevo = !fs.existsSync(PYTHON);
+      if (nuevo) await ejecutar(uv, ["venv", "--python", "3.12", "--clear", path.join(DIR, "venv")], uvEnv);
+      try { await ejecutar(uv, ["pip", "install", "--python", PYTHON, ...PAQUETES], uvEnv); }
+      catch (err) {
+        if (nuevo) fs.rmSync(path.join(DIR, "venv"), { recursive: true, force: true });
+        throw err;
+      }
       fs.writeFileSync(marca, "");
       fs.rmSync(path.join(DIR, "cache"), { recursive: true, force: true });
     }
@@ -341,12 +354,12 @@ async function instalar() {
     }
     fs.writeFileSync(path.join(voz, "listo"), "");
 
-    const lectura = path.join(DIR, "modelos", "supertonic-3");
-    if (!fs.existsSync(path.join(lectura, "onnx", "vocoder.onnx"))) {
-      progreso("Descargando la voz en español");
-      await ejecutar(PYTHON, ["-c", "import sys; from supertonic import TTS; TTS(model_dir=sys.argv[1], auto_download=True)", lectura],
-        { PYTHONUTF8: "1" });
+    for (const [ruta, nombre, sha] of VOCES) {
+      const destino = path.join(DIR, "modelos", "piper", nombre);
+      await descargar(PIPER + ruta + ".json", destino + ".json", null, "Descargando la voz en español");
+      await descargar(PIPER + ruta, destino, sha, "Descargando la voz en español");
     }
+    fs.rmSync(path.join(DIR, "modelos", "supertonic-3"), { recursive: true, force: true });   // entorno 4
 
     if (!fs.existsSync(OLLAMA)) {
       const zip = path.join(DIR, "ollama.zip");
