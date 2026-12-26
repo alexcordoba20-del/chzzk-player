@@ -224,6 +224,46 @@ GLOSARIO = {
     "곰수사": "Wildsoul oso", "원트원클": "pasarlo a la primera", "입꾹닫": "callarse como si nada", "적반하장": "encararse teniendo la culpa",
     "다캐릭": "muchos personajes", "뇌빼기": "sin pensar", "컨닝페이퍼": "chuleta", "이병탁": "Lee Byeong-tak", "병탁": "Byeong-tak (el director)",
     "전재학": "Jeon Jae-hak", "딸깍": "hacerlo de un clic", "허수아비 배율": "multiplicador en el muñeco", "신캐": "clase nueva", "깼어": "pasarse la raid", "깼다": "pasarse la raid", "깼네": "pasarse la raid", "가챠": "gacha", "가차": "gacha", "아만": "Armen", "아크": "Ark",
+    # Clases, núcleos y habilidades, tal como los acortan en el foro de cada clase
+    "망소빙": "build Possession de Souleater", "광사부": "build Deathlord's Call de Souleater", "닼크센": "build Dark Moon de Souleater",
+    "소울": "Souleater", "데무웰": "build Demon Fire de Artillerist", "탄질오": "build Ammo Collector de Artillerist", "화방": "Flamethrower",
+    "네팜": "Napalm Shot", "텔포": "teletransporte", "오버히트": "Overheat", "옵드": "Shotgun Overload", "오버로드": "Shotgun Overload",
+    "블하": "Bloodhound", "전탄": "Tactical Bullet", "종빠준": "Sign of Apocalypse con Quick Prep", "빠준": "Quick Prep",
+    "키리": "Valkyrie", "폿키리": "Valkyrie support", "폿홀나": "Paladin support", "폿바드": "Bard support", "폿바": "Bard support",
+    "신성검": "Holy Sword", "율법": "God's Decree", "신보": "Holy Protection", "빛충": "Light Shock", "차붕": "Rage Hammer de carga",
+    "차징디트": "Destroyer de carga", "클래식중수": "Gravity Training clásico", "즉발": "instantáneo", "격폭": "Rage Explosion", "회오리": "Tornado",
+    "블슬": "Blood Slash", "레더": "Red Dust", "퓨메": "Fury Method", "헬블": "Hell Blade", "파불": "Fire Bullet", "고기": "Lone Knight",
+    "대붕": "Earth Collapse", "충억": "Shock Suppression", "충폭": "Shock Burst", "방천격": "Sweeping Kick", "철량추": "Thorn Jab",
+    "창식": "Yeon-Style Spear Technique", "연격": "Barrage", "산군": "Lord of Tigers", "광파섬": "Speed of Light", "호령": "Tiger's Roar",
+    "뇌호": "Lightning Tiger", "뇌호격": "Lightning Tiger Strike", "청염각": "Charging Kick", "수라결": "Asura War", "원기옥": "genkidama",
+    "무상": "Shadowless",
+    "피어싱": "Piercing Arrow", "버스팅": "Bursting Arrow", "니들레인": "Piercing Rain", "컨버전": "Conversion", "리퍼볼트": "Reaper Bolt",
+    "스톰리피터": "Rapidfire", "그활": "Shadow Arrow", "로즈": "Midnight Rose", "잔향": "Echoes of the Banquet", "건법": "Way of the Gun",
+    "무법": "Lawless Land", "기술슼": "Machinist Arthetinean Skill",
+    "잠모닉": "Shadowhunter Reality's Faded Edge", "쉐닷": "Shadow Vortex", "콜옵": "Call of the Knife", "블링크": "Shadow Double",
+    "황후": "Empress's Grace", "황제": "Order of the Emperor", "인풀마": "build Infinity Deck de Arcanist", "불완전": "Incomplete Combustion",
+    "혹부": "Frost's Call", "종날": "Doomsday", "윈오뮤": "Wind of Music", "광시": "Rhapsody of Light", "음진": "Sonic Vibration", "해우물": "Sun Well",
+    "교머너": "Summoner Communication Overflow", "순환상소": "Master Summoner Circulate", "고창섬너": "Summoner Ancient Spear", "마질": "Steed Charge",
+    "기공": "Soulfist", "창술": "Glaivier", "도화": "Artist", "기상": "Aeromancer", "차술": "Dimensionalist", "가나": "Guardianknight",
+    "약자 무시": "Disrespect", "정기 흡수": "Spirit Absorption", "에테르 포식자": "Ether Predator", "안정된 상태": "Stabilized Status",
+    "안상": "Stabilized Status", "위기 모면": "Crisis Evasion", "급소 타격": "Vital Point Hit", "최대 마나 증가": "Max MP Increase",
+    "마나 효율 증가": "MP Efficiency Increase", "마효증": "MP Efficiency Increase", "분쇄의 주먹": "Crushing Fist", "실드관통": "Shield Piercing",
+    "달인의 저력": "Master's Tenacity", "여신의 가호": "Divine Protection", "폭발물 전문가": "Explosive Expert", "강화 방패": "Enhanced Shield",
+    "선수필승": "Preemptive Strike", "부러진 뼈": "Broken Bone", "부뼈": "Broken Bone", "번개의 분노": "Lightning Fury", "마나의 흐름": "Magick Stream",
+    "마흐": "Magick Stream", "바리케이드": "Barricade", "시선 집중": "Sight Focus", "속전속결": "All-Out Attack", "속속": "All-Out Attack",
+    "전문의": "Expert", "정밀 단도": "Precise Dagger", "정단": "Precise Dagger", "노아드": "sin Adrenaline", "추진력": "Propulsion",
+    # Combate, contenidos y vida de foro
+    "자치적": "crítico propio", "딜증": "aumento de daño", "상면": "inmunidad a estados", "경직 면역": "inmunidad a tambaleo",
+    "쿨정렬": "cuadrar los cooldowns", "극딜": "soltar todo el daño", "딜타임": "momento de pegar", "딜몰이": "ventana de burst", "전멸": "wipe",
+    "처클": "primer clear", "클전분": "análisis de combate del clear", "밑강": "con equipo por debajo", "앜그": "Ark Grid",
+    "스킬코드": "código de habilidades", "클뜯": "datamining", "비법소스": "truco secreto", "변신스킨": "skin de transformación", "배율": "multiplicador",
+    "트라이팟": "grupo de progreso", "리롤": "reroll", "일퀘": "misión diaria", "증명의 전장": "Proving Grounds", "증전": "Proving Grounds",
+    "경쟁전": "partidas competitivas", "섬멸전": "Team Deathmatch", "낙원": "Paradise", "카게": "Chaos Gate", "큐브": "Ebony Cube",
+    "프론티어": "Guardian Frontier", "플필": "Platinum Fields", "영지": "Stronghold", "벌목": "Logging", "채광": "Mining", "고고학": "Excavating",
+    "채집": "Foraging", "수렵": "Hunting", "낚시": "pesca", "유물도구": "herramienta reliquia", "유물삽": "pala reliquia", "세계수의 잎": "World Tree Leaf",
+    "세계수": "World Tree", "섬 순회": "recorrido por las islas", "섬밀기": "hacer islas",
+    "노방종": "directo sin fin", "찍먹": "probarlo un poco", "뇌정지": "quedarse en blanco", "무과금": "sin gastar dinero", "갓겜": "juegazo",
+    "망겜": "juego acabado", "훈수": "consejos de espectador", "치특신기": "Crit, Specialization, Swiftness y Prowess", "특치기": "Specialization, Crit y Prowess", "특기신": "Specialization, Prowess y Swiftness", "치신기": "Crit, Swiftness y Prowess", "구해요": "busco", "구합니다": "busco", "구함": "busco",
     # Chino
     "反击": "counter", "破防": "romper defensa", "爆发": "burst", "辅助": "support", "输出": "DPS", "副本": "raid",
 }
@@ -338,8 +378,80 @@ HABILIDADES = """
 화조강림=Phoenix Advent; 환무월명권=Butterfly Sting; 황혼의 눈=Eye of Twilight; 황후의 기사=Knight of the Empress; 회선격추=Bolting Crash;
 회심의 일격=Critical Blow; 회오리 걸음=Tornado Dance; 회전 베기=Spin Slash; 회피 사격=Evasive Fire; 휘두르기=Swing
 """
-# Personajes (por sus cartas), zonas, islas, tripulantes y melodías.
+# Núcleos del Ark Grid, personajes (por sus cartas), zonas, islas, tripulantes y melodías.
 NOMBRES = """
+콤비네이션=Combination; 전술 제어=Tactical Control; 신의 권능=Divine Power; 블러드 하운드=Bloodhound; 피어싱 애로우=Piercing Arrow; 퀀텀 오퍼레이티브=Quantum Operative;
+티거 미스트리스=Eye of the Tigress; 충격 폭주=Shock Burst; 파천섬결=Sky Shattering Strike; 연격강타=Smite Barrage; 적룡의 기운=Red Dragon Energy;
+정령 결속=Elemental Entwinement; 엣지 오브 페이트=Edge of Fate; 불굴의 세레나데=Serenade of Fortitude; 마력의 촉매=Magick Catalyst; 블레이드 버스트=Deathblade Surge;
+달의 향기=Moonscent; 아더 디멘션=Another Dimension; 파죽지세=Unstoppable Force; 변신술사=Shapeshifter!; 타임 키퍼=Timekeeper; 오버 파워=Overpower;
+차원 붕괴=Dimensional Collapse; 성스러운 일격=Sacred Strike; 분노압축=Compressed Fury; 에이전트 SMG=SMG Agent; 슛 앤 스쿳=Shoot & Scoot;
+연회의 잔향=Echoes of the Banquet; 광류연파=Brilliant Rush; 극의귀원=Enlightened Origin; 적룡연격=Red Dragon Barrage; 강화 폭주=Enhanced Burst;
+인피니티 덱=Infinity Deck; 템페스트 리프레인=Tempest Refrain; 불완전 연소=Incomplete Combustion; 살상연희=Slaughter Spectacle; 이터널 블러드=Eternal Blood;
+달의 낙하=Falling Moon; 래피드 데스=Swift Demise; 기류 조절=Current Control; 일필휘지=Single Stroke; 곰은 사람을 찢어=Bear Frenzy; 매니페스트=Manifest;
+왜곡된 시간선=Twisted Timeline; 심판 예고=Forewarned Judgment; 격노폭발=Rage Explosion; 속삭이는 검=Whispering Sword; 샷건 오버로드=Shotgun Overload;
+버스팅 애로우=Bursting Arrow; 펄스 노바=Pulse Nova; 포화 전차=Bombardier Tank; 트루 에임=True Aim; 충격 억제=Shock Suppression; 백연쇄공=Hundred Chain Strike;
+삼문 개방=Opening Three Gates; 연가 창식=Yeon-Style Spear Technique; 충전된 충격=Charged Shock; 루인 서브셋=Ruin Subset; 쇼크 루프=Shock Loop;
+종말의 시작=Beginning of the End; 블레이드 러시=Deathblade Rush; 오미너스=Ominous; 두 개의 달=The Two Moons; 망자의 발걸음=Footsteps of the Dead;
+여우가 될 운명=Fox-To-Be!; 차원 소멸=Dimensional Annihilation; 방패 연계=Shield Combo; 천상의 대리인=Heavenly Agent; 차오르는 분노=Seething Fury;
+빛의 은총=Light's Grace; 섀도우 불릿=Shadow Bullet; 볼트 랩터=Bolt Raptor; 아스트라 슈트=Astral Suit; 탄약 수집가=Ammo Collector; 미드나잇 로즈=Midnight Rose;
+무영무상=Shadowless; 패황불패=Undefeated Overlord; 질풍연격=Galewind Barrage; 세라픽 엑센트=Seraphic Accent; 아츠 마스터=Art Master; 서프레서=Devil Suppression;
+갈증의 악몽=Ravening Nightmare; 싸라기눈=Graupel; 햇살의 품=Sun's Embrace; 무한 각성=Infinite Awakening; 차지 인핸스=Charge Enhancement;
+공간 검술=Spatial Swordcraft; 파워드라이브=Power Drive; 중력 파괴=Gravity Destruction; 성스러운 맹약=Sacred Oath; 퀘이사 캐넌 슈트=Quasar Cannon Suit;
+데몬 파이어=Demon Fire; 무법지대=Lawless Land; 반복 도약=Repeated Leap; 무상기연=Supreme Connection; 화룡순환=Undying Fire Dragon; 연가일섬=Yeon-Style Slash;
+노말 인핸스=Normal Enhancement; 브레이브 엑센트=Brave Accent; 집중의 일격=Focused Strike; 서징 스톰=Surging Storm; 치명적인 발걸음=Lethal Step;
+사신의 부름=Deathlord's Call; 마른 하늘에 날벼락=Bolt From the Blue; 브랜디쉬=Brandish; 찌르기의 대가=Master Impaler; 홀드 엣지=Holding Edge; 그라비티 코어=Gravity Core;
+빛의 축복=Blessing of Light; 빛이 생명을 새긴다=Light Carves Life; 데드 토스=Deadly Tracker; 타이탄 슈트=Titan Suit; 투지 억제=Tenacity Suppression;
+축기회류=Force Cycle; 오기강체=Quintuple Resilience; 맹룡오격=Raging Dragon Quintuple Strike; 그림자 주먹=Shadow Fist; 임팩트 메이트=Impact Check;
+아리아 엑센트=Aria Accent; 매시브 컨슘=Mass Absorption; 피의 갈증=Blood Thirst; 살귀의 밤=Ghastly Evening; 해님이 지켜줘요=Sun's Protection; 까마귀의 왕=Crow King;
+에이펙스=Apex; 차원 절단=Severed Dimension; 피의 순환=Blood Circulation; 완벽한 제어=Absolute Control; 방어 전술=Defense Tactics; 징벌의 시간=Hour of Punishment;
+단죄의 칼날=Blade of Judgment; 종언의 기사=Knight of Finality; 산탄강화=Buckshot Enhancement; 버드 스트라이크=Avian Strike;
+생체 개조 기술=Bio Modification Technique; 래피드 탱크=Rapid Tank; 연환섬멸=Chain Annihilation; 초강풍각=Mighty Wind Kick; 일점 집중=Pinpoint Focus;
+천뢰포효=Storm's Roar; 권왕태세=Brawl King Stance; 결속 증폭=Amplified Entwinement; 엣지 콤보=Edge Combo; 기원의 세레나데=Pious Serenade; 점화의 문장=Ignition Emblem;
+버스트 코어=Surge Core; 블러디 데몬=Bloody Demon; 페르소나=Persona; 우산의 춤=Umbrella Dance; 조화의 완성=Perfect Harmony; 노바 플레임=Nova Flame;
+컴바인 웨폰=Combine Weapon; 오버 버스트=Over Surge; 스트라이크 포인트=Strike Point; 천상의 검=Heavenly Sword; 빛의 안식=Light's Rest; 무결점 조준=Flawless Aim;
+실버 레인=Silver Rain; 불릿 템페스트=Bullet Tempest; 과열된 포탄=Overheated Shell; 체인지 암즈=Weapon Switch; 대지 연타=Earth Combo; 천류섬열풍=Heavenly Squall;
+귀원화신=Origin State; 진 파천섬광=Ultimate Eye of the Storm; 폭주 집중=Burst Focus; 체인 드로우=Chain Draw; 세컨드 임팩트=Second Impact; 쌍검난무=Twin Swords Dance;
+사일런트=Silent; 상승기류=Upward Current; 리버레이션=Liberation; 브레이크 대시=Break Dash; 중력 질주=Gravity Run; 랜스 차지=Gunlance Charge;
+광란의 해결사=Frenzied Specialist; 특제 고폭약=Special High Explosive; 에너지 아포칼립스=Apocalyptic Energy; 세이프 존=Safehouse; 방패 조준=Shield Targeting;
+회기탄환=Recovery Bullet; 벽뢰호각=Thunderclap Strike; 강풍 진화=Ever-Changing Gale; 루인 풀셋=Ruin Full Set; 조화의 연주=Harmonious Confluence;
+반복된 종말=Repeated Apocalypse; 데스 블리츠=Death Blitz; 미닛 템포=Minute Tempo; 어둠의 격류=Dark Torrent; 천상의 결의=Heavenly Resolve; 코어 임팩트=Core Impact;
+빛의 서사=Epic of Light; 하늘의 지배자=Midair Maven; 버드 스톰=Avian Storm; 퍼펙트 싱크=Perfect Sync; 질풍 포병=Galewind Artillerist; 철갑파쇄탄=Armor-Piercing Shell;
+투지 강화=Fighting Spirit Enhancement; 진무상격=True Rising Fist; 패황지도=Way of the Overlord; 맹룡의 기운=Raging Dragon Energy;
+개 파천섬광=Awakened Eye of the Storm; 황제의 심장=Emperor's Heart; 세라픽 펄스=Seraphic Pulse; 아츠 코어=Arts Core; 트리니티 코어=Trinity Core;
+치명적 악몽=Fatal Nightmare; 크레센트=Luminous Crescent; 비바람이 치던 바다=Stormy Sea; 환수 해방=Phantom Beast Liberation; 검술 강화=Swordcraft Enhancement;
+래피드 슬래쉬=Rapid Slash; 중력 순환=Gravitational Circulation; 함성 돌진=War Cry Charge; 신성한 대의=Divine Cause; 분노격화=Fury Escalation;
+구원의 서약=Pledge of Salvation; 긴박한 해결사=Emergency Specialist; 고강도 케이블=Reinforced Cable; 제로 펄스 에너지=Zero Pulse Energy;
+무한 연소=Infinite Combustion; 불릿 무빙=Bullet Blitz; 치명적인 도약=Fatal Leap; 신장대멸겁=Divine Extermination; 화룡진천=Fire Dragon Skyshaker;
+비기승화=Apotheosis; 뇌호파천=Lightning Tiger Break; 오쉬의 지원=Osh's Support; 스택 홀드=Stack Hold; 브레이브 펄스=Brave Pulse; 라스트 스피어=Final Spear;
+환영문짝=Illusory Door; 플러리쉬=Flourish; 사이클론 슬래쉬=Cyclone Slash; 몰아치는 중력=Gravitational Rush; 여명이 세상을 깨우는 순간=Break of Dawn;
+이터널 리볼버=Eternal Revolver; 연사 보조기=Rapid Fire Support; 어썰트 타이탄=Assault Titan; 상시 강화=Continuous Enhancement; 연환 타격=Chain Hit;
+파한오의=Void Ascension; 정령의 고리=Elemental Ring; 다크 메이트=Dark Check; 아리아 펄스=Aria Pulse; 블레이드 웨이브=Deathblade Wave; 서브 스톰=Substorm;
+달이 내린 예언=Lunar Prophecy; 까마귀 내려온다=Crow's Descent; 도미넌트=Dominant; 분쇄 폭풍=Crushing Storm; 끊어진 사슬=Broken Chains; 방어 포격=Defensive Barrage;
+참하는 검=Punishing Sword; 진정한 종언=True End; 탄환 폭발=Bullet Explosion; 자동 제어 스코프=Smart Scope; 배터리 출력 강화=Battery Output Enhancement;
+시 오브 파이어=Sea of Fire; 오브 폭발=Orb Explosion; 극선풍각=Ultimate Wind Kick; 뇌호극권=Lightning Tiger Fist; 권왕십이식=Brawl King Twelve Forms;
+증폭 공명=Amplified Resonance; 원소의 잔향=Elemental Echo; 피의 폭발=Bloody Explosion; 할루시네이션=Delusory Sights; 이계의 지배자=Otherworldly Monarch;
+휘몰아치기=Driving Hit; 끝없는 파죽=Endless Shattering Strike; 돌격 곰 여우=Tandem Charge; 라스트 스탠드=Last Stand; 결합 강화=Fusion Enhancement;
+몰아치는 해방=Turbulent Release; 확정된 포격=Confirmed Attack; 신성한 검=Divine Sword; 성휘의 집행=Holy Blade's Execution; 아이언 사이트=Iron Sights;
+일렉트릭 노바=Electric Nova; 소각 집행=Incinerating Execution; 타임 온 타겟=Time on Target; 파공나선=Piercing Spiral; 한 점 돌파=Single Point Breakthrough;
+쌍극광폭진=Dual Berserk Circle; 파천 돌파=Skyshatter; 명령 각성=Command Awakening; 페이탈 핸드=Fatal Hand; 사운드 블리츠=Sound Blitz; 삼중 파동=Triple Wave;
+쾌도난마=Swift Resolution; 치명적인 할퀴기=Critical Claws; 암살자의 그림자=Assassin's Shadow; 수확의 밤=Deathly Harvest; 일점돌파=Breakthrough; 엑스큐셔너=Executioner;
+무모한 한방=Reckless Blow; 크로스 랜스=Cross Gunlance; 꿰뚫는 검=Piercer; 신중한 강타=Deliberate Smite; 지배자의 탄환=Dominator Shell; 도트 사이트=Dot Sight;
+제로백 버스트=Accelerated Burst; 축기탄공=Energy Burst; 용류 강화=Dragon Style Enhancement; 맹룡 회도=Raging Dragon Slash; 섬호뇌격=Thunderflash Strike;
+포스 건틀릿=Force Gauntlet; 전술 명령=Tactical Command; 루인 마이너셋=Ruin Minor Set; 듀얼 쇼크=Binary Shock; 종말의 시=Apocalyptic Poem;
+얼음과 불의 검=Frostfire Blade; 혼돈의 악마=Chaos Demon; 데스 루프=Death Loop; 강풍일섬=Gale Slash; 별빛 여우=Starlight Fox; 추격 시작=Start Pursuit;
+검의 기도=Sword's Prayer; 수호의 선고=Declaration of Protection; 불릿 샤워=Bullet Shower; 레이저사이트=Laser Sight; 초감각 동기화=Extrasensory Synchronization;
+아이언 샤워=Iron Rain; 극멸진공=Annihilating Void; 창풍극의=Ultimate Azure Gale; 이중 비기=Dual Technique; 신왕화신=Divine King's Manifestation;
+다크 콜렉션=Dark Collection; 페이탈 스트라이크=Lethal Strike; 급습 악몽=Nightmarish Plunge; 그믐의 지배자=Dark Moon Monarch; 눈에 돌넣기=Snow Shower Tempest;
+분침 조정=Minute Hand Calibration; 바위 칼날=Rock Blade; 전차 돌진=Chariot Charge; 폭발의 기도=Prayer of Divine Surge; 수호의 륜=Ring of Protection;
+실버 불릿=Silver Bullet; 근력 보조 장갑=Strength Support Gloves; 아틸러리 스탠스=Artillery Stance; 풀 매거진=Full Magazine; 흑룡의 도약=Black Dragon's Leap;
+폭룡천상=Rising Fiery Dragon; 초극뇌연격=Cloudburst Barrage; 창세의 힘=Power of Creation; 셔플 댄스=Shuffle Dance; 사운드 플러드=Sound Deluge;
+사신의 힘=Deathlord's Power; 차원의 문=Dimensional Gate; 붕붕 펀치=Boom Boom Punch; 찌르기 연계=Chain Thrust; 지옥 뒤집기=Hell Flip; 대지 부수기=Shattered Earth;
+광역 낙뢰=Resounding Thunder; 빛의 기도=Prayer of Light; 파괴의 바람=Wind of Destruction; 성휘의 재=Holy Blade's Ashes; 끝없는 나선=Endless Spiral;
+사지 안정기=Limb Stabilizer; 코어 리액터 증폭=Core Reactor Amplification; 오토 락온=Auto Lock-On; 힐 스트라이크=Heel Strike; 연격 난무=Wild Barrage;
+정령 인도자=Elemental Guide; 스피드 메이트=Speed Check; 벅샷 가속=Buckshot Acceleration; 죽음의 검기=Death Sword Energy; 다가오는 죽음=Approaching Death;
+잠식된 경계=Reality's Faded Edge; 나그네의 외투를 벗긴건=Hearth and Hospitality; 먹물 뿌리기=Ink Spray; 다중 절단=Multislash; 신념의 강화=Faith Enhancement;
+흐르는 마나=Flowing Magick; 불굴의 강화=Fortitude Enhancement; 불타는 일격=Smoldering Strike; 흡수의 일격=Absorbing Strike; 부수는 일격=Crushing Strike;
+낙인의 흔적=Echoing Brand; 강철의 흔적=Echoing Steel; 치명적인 흔적=Echoing Death;
 가디언 계곡=Guardian Canyon; 가디언 루=Guardian Luen; 가디언의 광기=Guardian's Mayhem; 가디언의 분노=Guardian's Fury;
 가디언의 수장=Guardian Chief; 가디언의 위협=Guardian's Threat; 가디언의 응징=Guardian's Punishment; 가디언의 증오=Guardian's Hatred;
 가디언의 포효=Guardian's Roar; 가비슈=Gabrian; 각성한 진저웨일=Awakened Zinnervale; 갇힌 자의 성역=Sanctum of the Trapped;
@@ -597,7 +709,7 @@ NOMBRES = """
 황혼의 섬=Twilight Isle; 황혼의 언덕=Twilight Hill; 황혼의 연무=Twilight Mists; 황혼의 예배당=Twilight Chapel; 황혼이 지는 서고=Twilight Library;
 회상의 노래=Song of Reminiscence; 회상의 방=Memory Chamber; 회상의 섬=Reminiscence Isle; 회색망치 광산=Grayhammer Mine;
 후끈후끈 노천온천=Steaming Hot Spring; 휴양지 그라비스=Gravis; 흑야의 요호=Night Fox Yoho; 흑장미 교회당=Blackrose Chapel;
-흑장미 교회당 본당=Blackrose Chapel Hall; 흩어진 추억의 미로=placeholder; 희락의 성전 아타락시움=Ataraxium, Temple of Joy; 희망의 섬=Hope Island;
+흑장미 교회당 본당=Blackrose Chapel Hall; 희락의 성전 아타락시움=Ataraxium, Temple of Joy; 희망의 섬=Hope Island;
 희망의 아크 엘피스=Ark of Hope Elpon; 희생의 제단=Altar of Sacrifice; 히바이크=Hiebike; 히프노스의 눈=Hypnos's Eyes;
 힘찬 화염의 숨결=Spirited Flame's Breath
 """
@@ -609,12 +721,13 @@ for _h in (HABILIDADES + ";" + NOMBRES).replace("\n", " ").split(";"):
 # Los espacios de dentro son opcionales: Whisper los pone a su manera.
 CORRIENTES = ("딜레이", "딜레마", "바드득", "무력감", "무력하", "버스트", "버스터", "성부장", "만개의", "알카리", "벨가모",
               "노브랜드", "데카르트", "하브루타", "원한다", "죽습니", "트라이벌", "아브라함", "블레이크", "스카이", "스카우트",
-              "사이클링", "아드리", "화강암", "비기독", "절정기", "아크로바", "아크릴", "가차없", "바드야", "딜로크")
+              "사이클링", "아드리", "화강암", "비기독", "절정기", "아크로바", "아크릴", "가차없", "키리아트", "바드야", "딜로크")
 # También son palabras de la calle ("갈증" es sed; "초심", los comienzos): solo
 # cuentan si en la frase hay otro término que sea claramente del juego.
 DUDOSOS = set("""갈증 초심 절제 절정 포식 포식자 처단 처단자 난무 수라 야성 교감 회귀 만개 질풍 점화 환류 이슬비 슬비 광기 원한 만월 그믐 잔재 비기 오의
 상소 업화 심판자 신속 특화 버스 작열 광휘 성불 절구 역천 두동 진용 중수 체술 사시 고창 전분
-동료 의뢰 연마 위상 성물 인장 보구 허리띠 기량 극대화 숙련도 가호 성흔 이관 유즈 에온 월보 지평 미끼 월척 직각 전압 압타 신궁 드레드 깼어 깼다 깼네 점핑 황혼의주교 크로스컷 페르마타 적반하장""".split())
+동료 의뢰 연마 위상 성물 인장 보구 허리띠 기량 극대화 숙련도 가호 성흔 이관 유즈 에온 월보 지평 미끼 월척 직각 전압 압타 신궁 드레드 깼어 깼다 깼네 점핑 황혼의주교 크로스컷 페르마타 적반하장
+소울 화방 고기 회오리 즉발 연격 산군 호령 무상 피어싱 컨버전 로즈 잔향 무법 블링크 황후 황제 불완전 기공 창술 도화 기상 가나 전문의 바리케이드 추진력 전멸 큐브 낙원 영지 벌목 채광 고고학 채집 수렵 낚시 세계수 프론티어 마흐 폿바 신보 율법 오버히트 오버로드 레더 키리 섬멸전 경쟁전 안정된상태 여신의가호 강화방패 번개의분노 훈수 배율 구해요 구합니다 구함 뇌호 전탄 음진""".split())
 _SIN_ESPACIOS = {k.replace(" ", ""): v for k, v in GLOSARIO.items()}
 _TERMINOS = re.compile("|".join([*(re.escape(c) for c in CORRIENTES)] + [
     (r"(?<![^\W\d])" if len(k) < 3 and not "一" <= k[0] <= "鿿" else "") + r"\s?".join(map(re.escape, k.split()))
