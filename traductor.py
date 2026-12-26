@@ -149,6 +149,30 @@ GLOSARIO = {
     "세이크리아": "Sacria", "라하르트": "Thar", "프로켈": "Prokel", "모르페": "Morphe", "에아달린": "Ealyn", "바르칸": "Varkan",
     "에버그레이스": "Vairgrys", "라우리엘": "Lauriel", "프리우나": "Prunya", "라자람": "Lazaram", "아르케": "Arkia",
     "프로키온": "Procyon", "안타레스": "Antares", "아델": "Avele", "섬의 마음": "Island Soul", "섬마": "Island Soul", "거인의 심장": "Giant's Heart",
+    # Builds, tal como los llaman en los foros de cada clase
+    "비기": "Berserker Technique", "고기로드": "Gunlancer Lone Knight", "고기워로드": "Gunlancer Lone Knight", "전태워로드": "Gunlancer Combat Readiness",
+    "처단": "Punisher", "포식": "Predator", "초심배마": "Wardancer First Intention", "초심": "First Intention",
+    "오의배마": "Wardancer Esoteric Skill Enhancement", "오의": "Esoteric Skill", "대붕인파": "Scrapper", "절제": "Control", "절정": "Pinnacle",
+    "일격스커": "Striker Deathblow", "일격 스커": "Striker Deathblow", "난무": "Esoteric Flurry", "스커": "Striker",
+    "권왕": "Brawl King Storm", "수라": "Asura's Path", "브커": "Breaker", "핸건": "Pistoleer", "화강": "Firepower Enhancement",
+    "유산스카": "Machinist Evolutionary Legacy", "기술스카": "Machinist Arthetinean Skill", "스카": "Machinist",
+    "사시": "Time to Hunt", "고창": "Ancient Spear", "교감": "Communication Overflow", "상소": "Master Summoner", "섬너": "Summoner",
+    "억제 데모닉": "Shadowhunter Perfect Suppression", "갈증": "Hunger", "달소": "Lunar Voice", "슬비": "Drizzle",
+    "야성": "Ferality", "환수 각성": "Phantom Beast Awakening", "업화": "Hellfire Successor", "드레드 로어": "Dreadful Roar",
+    "드드": "Dreadful Roar", "호크": "Sharpshooter", "여호크": "Sharpshooter", "블래": "Artillerist", "블레": "Deathblade",
+    # Estadísticas, Ark Passive y análisis
+    "뭉툭한 가시": "Blunt Thorn", "뭉가": "Blunt Thorn", "입식 타격가": "Standing Striker", "입타": "Standing Striker",
+    "음속 돌파": "Supersonic Breakthrough", "음돌": "Supersonic Breakthrough", "앜패": "Ark Passive", "특화": "Specialization",
+    "신속": "Swiftness", "치명타": "crítico", "다중치명타": "crítico múltiple", "특성비": "reparto de estadísticas", "극신": "todo Swiftness",
+    "특신": "Specialization y Swiftness", "특치": "Specialization y Crit", "치신": "Crit y Swiftness", "공이속": "velocidad de ataque y movimiento",
+    "공속": "velocidad de ataque", "이속": "velocidad de movimiento", "피증": "aumento de daño", "진피증": "aumento de daño real",
+    "뎀감": "reducción de daño", "속행": "Quick Recharge", "초각스": "habilidad de hyper awakening", "트포": "tripod", "트라이포드": "tripod",
+    "싸이클": "rotación", "사이클": "rotación", "전분": "análisis de combate", "허수아비": "muñeco de entrenamiento", "허수": "muñeco de entrenamiento",
+    "밸패": "parche de equilibrio", "세팅": "configuración", "스킬트리": "build de habilidades", "아드": "Adrenaline",
+    # Raids en extremo y vida de streamer
+    "익르둠": "Mordum Extreme", "나르둠": "Mordum Nightmare", "익카제": "Kazeros Extreme", "익제로스": "Kazeros Extreme",
+    "카제나메": "Kazeros Nightmare", "카제": "Kazeros", "종익": "Final Day Extreme", "익스": "Extreme", "성불": "completado",
+    "막주": "última semana", "라방": "directo", "로아온": "LOA ON", "로아": "Lost Ark", "로펙": "Lopec", "스마게": "Smilegate",
     # Chino
     "反击": "counter", "破防": "romper defensa", "爆发": "burst", "辅助": "support", "输出": "DPS", "副本": "raid",
 }
@@ -263,14 +287,282 @@ HABILIDADES = """
 화조강림=Phoenix Advent; 환무월명권=Butterfly Sting; 황혼의 눈=Eye of Twilight; 황후의 기사=Knight of the Empress; 회선격추=Bolting Crash;
 회심의 일격=Critical Blow; 회오리 걸음=Tornado Dance; 회전 베기=Spin Slash; 회피 사격=Evasive Fire; 휘두르기=Swing
 """
-for _h in HABILIDADES.replace("\n", " ").split(";"):
+# Personajes (por sus cartas), zonas, islas, tripulantes y melodías.
+NOMBRES = """
+가디언 계곡=Guardian Canyon; 가디언 루=Guardian Luen; 가디언의 광기=Guardian's Mayhem; 가디언의 분노=Guardian's Fury;
+가디언의 수장=Guardian Chief; 가디언의 위협=Guardian's Threat; 가디언의 응징=Guardian's Punishment; 가디언의 증오=Guardian's Hatred;
+가디언의 포효=Guardian's Roar; 가비슈=Gabrian; 각성한 진저웨일=Awakened Zinnervale; 갇힌 자의 성역=Sanctum of the Trapped;
+갈기파도 항구=Wavestrand Port; 갈기파도 항구 네리아=Wavestrand Port Neria; 갈라진 땅=Scraplands; 갈망의 섬=Isle of Yearning;
+감사를 전하는 실리안=Grateful Thirain; 감사를 전하는 아만=Grateful Armen; 감춰진 진실=Hidden Truth; 강철의 문 제어장치=Iron Gate Control Unit;
+개와 늑대의 시간=Time Between Dog and Wolf; 객주도사=Sir Druden; 거대 소용돌이=Giant Whirlpool; 거대버섯 섬=Giant Mushroom Island;
+거룩한 안식의 묘원=The Necropolis of Sacred Rest; 거센 파도의 숨결=Powerful Wind's Breath; 거신 카스피엘=Caspiel the Giant God;
+거울 계곡=Prisma Valley; 거울의 미궁=Maze of Mirrors; 거인 토토이크=Tortoyk the Giant; 검붉은 대지의 상흔=Scarred Crimson Land;
+검은 가시나무 성당=Blackthorn Cathedral; 검은 망령 빌리어드=Dark Specter Biliad; 검은 비 평원=Dark Rain Plains;
+검은 산의 포식자=Dark Mountain Predator; 검은 피 들판=Blackblood Field; 검은모루 작업장=Black Anvil Mine; 검은사슬 감옥=Black Chain Prison;
+검은이빨=Blackfang; 검은이빨의 주둔지=Blackfang's Den; 게르디아=Gherdia; 게메트=Gemet; 격돌하는 마력=Clashing Magick; 격류의 섬=Wildwater Island;
+격전의 평야=Battlebound Plains; 결계가 쳐진 벨리오나르=Barrier-Blocked Velyonar; 결전의 고원=Highland of the Final Battle; 결전의 날=D-Day;
+경계의 틈 너머=Beyond the Rift; 계승되는 의지=Where There's a Will; 계약의 방=Contract Chamber; 고대 기사의 유적=Ancient Knight Ruins;
+고대 유적 엘베리아=Ancient Elveria; 고대의 수련장=Ancient Training Grounds; 고대의 태엽 장치=Ancient Clockwork Device;
+고대의 화원=Ancient Garden; 고르곤=Gorgon; 고르곤의 둥지=Gorgon's Nest; 고르카그로스=Kagros; 고립된 영원의 섬=Eternity Isle;
+고블린 마을=Goblin Village; 고블린 섬=Goblin Island; 고블린 장로 발루=Goblin Elder Balu; 고성 아탈란테=Atalanta Keep; 고스트 버스터즈=Ghost Busters;
+고요의 섬=Serenity Isle; 고요의 엘리지=Elegy of Serenity; 고요의 절벽=Serene Cliff; 고요한 밤의 샤=Tranquil Night Shae;
+고요한 샨디의 집=Shandi's Tranquil House; 고요한 수호자의 봉우리=Silent Guardian's Peak; 고요한 안식의 섬=Tranquil Isle;
+고요한 에버그레이스의 둥지=Tranquil Vairgrys's Nest; 고요한 이나스 절벽=Tranquil Inath Cliff; 고요한 카르코사=Tranquil Karkosa;
+고요한 환영감옥=Silent Illusion Prison; 고즈넉한 테르미아 도서관=Rustic Termia Library; 곤다르 감시탑=Gondar Watchtower;
+공명의 노래=Song of Resonance; 공명의 샘=Spring of Echoes; 과거와 현재와 미래=Past, Present, and Future; 과거의 델파이 현=Past Delphi Township;
+광기를 잃은 쿠크세이튼=Weakened Kakul-Saydon; 광기의 대지=Mayhem Lands; 광기의 축제=Festival of Mayhem; 광기의 협곡=Valley of Mayhem;
+광휘의 능선=Brilliant Ridge; 교활한 카마인=Cunning Kharmine; 교회당 지하=Blackrose Basement; 구스토=Gustaven; 구원의 섬=Island of Salvation;
+구원의 종탑=Salvation Bell Tower; 국경지대=Rethramis Border; 국왕 실리안=King Thirain; 군단장 레이드=Legion Raid;
+굳센 대지의 숨결=Strong Earth's Breath; 굶주린 늑대의 길=Path of the Starving Wolf; 권좌의 길=Thronespire; 귀환의 노래=Song of Return;
+균열 너머의 세계=The World Beyond the Rift; 그노시스=Gnosis; 그늘진 대우림=Shadowed Great Rainforest; 그늘진 절벽=Shady Cliff;
+그늘진 침묵의 늪=Shadowed Swamp of Silence; 그늘진 칼날바람 언덕=Shadowed Bitterwind Hill; 그땐 그랬지=The Way it Was;
+그릇된 욕망의 섬=Death's Hold Island; 그림자 수도원=Shadow Monastery; 그림자 시장=Shadow Market; 그림자달 시장=Shadowmoon Market;
+그림자도 밟지 말라 했거늘=Don't Step on my Shadow; 그림자를 헤매는 유령선=Shadow Ghost Ship; 그림자의 감옥=Prison of Shadow; 그림자의 섬=Shadow Island;
+그윽한 바닷길=Mellow Beach; 그을린 배=Scorched Ship; 금기를 걷는 자 발리나크=Forbidden Disciple Valinak; 금지된 제단=Forbidden Altar;
+기드온=Gideon; 기록되지 않은 승부=Off the Record; 기막힌 양조장=Wonderful Brewery; 기묘한 특별 전시실=Special Exhibition Room;
+기사의 나라 루테란=Luterra, Country of Knights; 기사의 몰락지=Knightfall; 기약의 땅=Hall of Promise; 기약의 섬=Promise Isle;
+기억의 오르골=Music Box of Memories; 기원의 섬=Origin Island; 기자 마티아스=Mathias; 기회의 섬=Opportunity Isle;
+긴장감이 감도는 아비도스 주둔지=Tension-Filled Abidos Garrison; 길 잃은 허무의 땅=The Pathless Lands; 까마귀 협곡=Crowbelly Gulch;
+까마득한 그늘=Black Shadow; 깨어나는 새벽의 숲=Awakening Dawn Forest; 꿈꾸는 갈매기 섬=Dreamgull Island; 꿈꾸는 추억의 섬=Isle of Remembrance;
+나루니=Naruni; 나루니 섬=Naruni Island; 나른한 온천탕=Sleepy Hot Spring Bath; 나리나리=Narinari; 나베갈=Navegal; 나베르=Naber;
+나스카 온천=Naruna Hot Springs; 나크라세나=Nacrasena; 나크슌=Nakshun; 나히니르=Navinos; 난민 파밀리아=Refugee Pamil;
+날랜 뇌전의 숨결=Swift Thunderbolt's Breath; 남부에 떠오른 태양=A Sun That Rose in the South; 너그러운 축제의 섬=Festivity Island;
+너는 계획이 다 있구나=You Have A Plan; 너의 목소리가 들려=I Can Hear You; 넌 말을 소중히 하지 않았지=Undervalued Words; 네리아 주점=Neria's Tavern;
+네리아의 주점=Neria's Tavern; 네바티안 석실=Nevatia Stone Chamber; 네벨호른=Nebelhorn; 네페르=Nefer; 노래가 흐르는 바람의 언덕=Windy Knoll of Songs;
+노래하는 파도의 가호=Melodious Tide Protection; 노토스 섬=Notos Island; 노틸러스의 흔적=The Nautilus Ruins; 녹슨 닻 무덤=Anchor's Rest;
+누크만의 협곡=Nukman Valley; 누크만의 환영석=Nukman's Illusion Stone; 눈보라의 신전=Blizzard Temple; 늑대의 노래=Song of Wolves;
+니나브와 아이들=Nineveh and Children; 니나브의 집=Nineveh's Home; 니아 마을=Nia Village; 니헬타로프의 상념=Niheltalop's Thoughts; 닐라이=Nilai;
+다람쥐 욤=Yom the Squirrel; 다르네트의 악몽=Darnett's Nightmare; 다르시=Danika; 다르키엘=Narkiel; 다르키엘의 저주=Narkiel's Curse;
+다시 살아난다 말할까=Back Again; 다이나웨일=Dyna; 다쿠쿠=Dakudaku; 단델라이온=Dandelion; 달콤살벌 미로 정원=Naughty and Nice Maze Garden;
+달콤한 숲=Sweetwater Forest; 대광장의 결의=Grand Plaza's Resolution; 대륙의 리더들=Great Leaders; 대사부 시험=Grand Master Trial;
+더위 사냥꾼=Heat Hunter; 데런 아만=Delain Armen; 데메타르=Demetar; 데스칼루다=Deskaluda; 델파이 객잔=Delphi Inn; 델파이 현=Delphi Township;
+도굴단장 우고=Ugo; 도륙자 아르르=Butcher Arre; 도망자들의 마을=Runaways Island; 도발하는 사샤=Posh Sasha; 도철을 다루는 웨이=Dochul Wielder Wei;
+독기로 물든 바다=Miasma-Infested Sea; 독발톱 도굴단의 동굴=Toxiclaw Cavern; 독발톱 도굴단의 은신처=Toxiclaw Robbers Hideout; 동력 제어소=Dynamo Core;
+두근두근 파푸니카=The Excitement of Punika; 두뇌 풀가동=The Mind's Potential; 두키 주식회사=Tooki Corporation; 두키두키 팡팡=Tooki Bangbang;
+두키칼리버=Tookalibur; 두키킹=Tooki King; 둥지 위로 날아간 뻐꾸기=Cuckoo's Flight Home; 드넓은 바다의 어느 곳=Somewhere in the Vast Sea;
+등나무 언덕=Rattan Hill; 디멘션 큐브=Dimensional Cube; 디아스페로 점령지=Diaspero Territory; 디오게네스=Diogenes; 디오리카 평원=Dyorika Plain;
+라니아 마을=Rania Village; 라스트라 숲=Lastra Forest; 라이아 단구=Leyar Terrace; 라이아의 은인=Leyar's Savior; 라일라이 아일랜드=Lailai Island;
+라제니스 대광장=Lazenith Grand Plaza; 라제니스를 이끄는 니나브=Nineveh, the Lazenith Leader; 라제니스의 검=Sword of the Lazeniths;
+라제니스의 노래=Song of the Lazeniths; 라제니스의 운명=Fate of the Lazeniths; 라카이서스=Rakathus; 라카이서스 감시탑=Rakathus Watchtower;
+라크리마 신전=Lakrima Temple; 람파르 분지=Rampar Basin; 레갸르방크 대평원=Regarbank Great Plains; 레바노스=Levanos; 레온하트=Prideholme;
+레온하트 네리아=Prideholme Neria; 레이든=Ramis; 레이크바=Lakebar; 레이크바 마을=Lakebar Village; 레이크바 호수=Iron Lake; 레퓌스=Revellos;
+로나운의 영지=Nahun's Domain; 로맨틱 웨폰=Romantic Weapon; 로블롬=Rovlen; 로웬 아르마둘라 호=Rowen Armadulla; 로웬 젠로드=Rowen Zenlord;
+로잘린 베디체=Rosaline Vediche; 로헨델 클레멘티아 호=Rohendel Clementia; 루기네=Lujean; 루나패스=Runa Pass; 루드릭=Rudric; 루드벡=Ludwig;
+루메루스=Lumerus; 루벤스타인 델 아르코=Rubenstein del Orzo; 루아브=Ruave; 루키루키=Rukyruky; 루테란 성=Luterra Castle;
+루테란 성 네리아=Luterra Castle Neria; 루테란 성 대연회장=Luterra Castle Great Ballroom; 루테란 왕위 쟁탈전=Struggle for Succession;
+루테란 왕의 무덤=Tomb of the Great King Luterra; 루테란의 시련=Luterra's Ordeal; 루테란의 왕좌=Throne of Luterra; 루티아=Lutia; 리게아스=Ligheas;
+리겐스 광장=Rigens Plaza; 리겐스 마을=Rigens Village; 리베하임=Liebeheim; 리비아의 게롤트=Geralt of Rivia; 리웰라=Riwella; 리제 폭포=Riza Falls;
+릭투스=Rictus; 림레이크의 네 장로=Rimeria's Four Elders; 마네스=Maneth; 마녀의 집=Witch's House; 마레가=Marega;
+마력의 축복을 받은 자들=Blessed by Magick; 마리 파우렌츠=Mari; 마리나=Marinna; 마리우=Mariu; 마법사 로나운=Mage Nahun; 마수의 골짜기=Demon Beast Canyon;
+마스터 셰프 아크라시아=Master Chef of Arkesia; 마을 입구 통로=Village Entrance; 마음을 다해 부르면=Call with All Your Heart;
+마음의 칸타빌레=Heart's Melody; 마티마티=Matimati; 마하라카 레이싱=Maharaka Racetrack; 마하라카 파라다이스=Maharaka Paradise;
+만월의 고택=Moonmist Manor; 말할 수 없는 비밀=Unspeakable Secret; 망자의 무덤=Tomb of the Dead; 맥동하는 융해의 동굴=Reverberating Molten Cave;
+맹목적인 사랑=Blind Love; 머무른 시간의 호수=Lake Eternity; 메넬리크의 서=Menelik's Tome; 메데이아=Medeia; 메드리닉 수도원=Medrick Monastery;
+메드리닉 지하 무덤=Medrick Catacombs; 메르시아=Mercia; 메마른 절규의 땅=Woeful Drylands; 메마른 통곡의 대지=Wailing Wastes; 메마른 통로=Arid Path;
+메모리얼 그랑프리=Blooming Mokokos!; 메테오라=Meteora; 메투스 제도=Metus Islands; 멜피셔스=Mephitious; 명예의 도서관 서편=Library of Honor West;
+명예의 시험장=Trial of Honor; 모라이 유적=Morai Ruins; 모라이 유적지=Morai Ruins; 모르페오=Morpheo; 모리나=Morina; 모리모리=Morimori;
+모카모카=Mokamoka; 모코리 들판=Mokori Fields; 모코모코 야시장=Mokomoko Night Market; 모코코마을=Mokoko Village; 모코코즈=Mokokos;
+모코코즈 놀이터=Mokokos Playground; 모코콩 아일랜드=Moko Island; 모험가 길드의 의뢰=Adventurer's Guild Quest;
+목마른 쾌락의 정원=Garden of Crimson Delight; 몬테르크=Monterque; 몰아치는 뇌전의 가호=Raging Thunderbolt Protection;
+못다한 승부=Unfinished Match; 몽환궁전 힐데브리뉴=Hildebrandt Palace; 몽환에 잠식된 유령선=Phantom Ghost Ship; 몽환의 궁전=Phantom Palace;
+몽환의 나이트=Phantom Knight; 몽환의 대지=Phantom Lands; 몽환의 룩=Phantom Rook; 몽환의 비숍=Phantom Bishop; 몽환의 섬=Fantasm Island;
+몽환의 아스탤지어=Phantom Astalgia; 몽환의 아페이론=Phantom Apeiron; 몽환의 퀸=Phantom Queen; 몽환의 킹=Phantom King; 몽환의 폰=Phantom Pawn;
+몽환의 화원=Phantom Flower Garden; 무기여 잘 있거라=Farewell, Weapon; 무너진 디아스페로=Collapsed Diaspero;
+무너진 크라테르 사원=Collapsed Temple of Sceptrum; 무능의 무덤=The Reject Pile; 무릉도원=Shangra; 무명의 요새=Nameless Fortress;
+무법자의 섬=Outlaw Isle; 무쇠망치 작업장=Iron Hammer Mine; 무쇠팔 무쇠다리=Iron Arms and Legs; 무의식의 공간=Chamber of the Mind;
+무쿠라 숲=Mukura Forest; 문학소녀 아나벨=Literary Girl Anabel; 물의 성소=Sanctum of Water; 뮨 히다카=Myun Hidaka; 미스트라시아=Mystracia;
+미스트라시아의 비밀=Mystracia's Secret; 미완의 정원=Unfinished Garden; 미지의 섬=Unknown Island; 미카엘과 노메드=Mikeel and Nomed;
+미카엘이 숨겨둔 과거=Past Hidden by Mikeel; 바다의 요람 페르마타=Cradle of the Sea Fermata; 바다의 재앙=Disaster at Sea;
+바다향기 숲=Seaswept Woods; 바라카스=Barakas; 바람 부는 아카샤 호숫가=Windy Akasha Lake; 바람결 구릉지=Windbringer Hills;
+바람의 요람=Cradle of Winds; 바람이 머무는 꽃밭=Windhaven Garden; 바람향기 언덕=Breezesome Brae; 바루투=Varut; 바스키아=Baskia; 바스티안=Bastian;
+바실리오=Valicio; 바에단=Vrad; 바에단의 은신처=Vrad's Hideout; 바위의 요람=Cradle of Stone; 바콘다의 늪=Vakonda Swamp;
+반반무마니 섬=Wild Wing Island; 반짝이의 왕=King of All That Shines; 발길이 끊긴 고대유적=Neglected Ancient Ruin;
+발란카르 레인저식 복수=A Ranger's Revenge; 발란카르 산맥=Balankar Mountains; 발푸르기스=Walpurgis; 발푸르기스의 밤=Walpurgis Night;
+배꽃나무 자생지=Flowering Orchard; 배틀 아레나=Battle Arena; 버려진 로나운의 생가=Nahun's Abandoned Birthplace; 버즐링 아일랜드=Buzzling Island;
+벗에게 보내는 편지=A Letter to My Friend; 베나르=Benard; 베라드=Verad; 베르너의 대저택=Werner's Manor; 베르닐 삼림=Vernese Forest; 베르베로=Berver;
+베르토지=Bertoge; 베르투스=Vertus; 베르하트=Berhart; 베른 성 광장=Vern Castle Plaza; 베른 아네모스 호=Anemos; 베른 아네모스호=Anemos;
+베른 젠로드=Vern Zenlord; 베스트셀러=Bestseller; 베스페르의 붉은 조짐=Vesper's Red Sign; 베아트리스=Beatrice; 베히모스의 은신처=Behemoth's Hideout;
+벤거버그의 예니퍼=Yennefer of Vengerberg; 벨루마테=Belomet; 벨리오나르 승전지=Velyonar Site of Triumph; 벨리온 유적지=Bellion Ruins;
+벨리온 항구=Bellion Port; 벨리타=Bellita; 벨크루제=Velcruze; 벨크루제를 찾아서=To Find Velcruze; 변신은 무죄=Nothing Wrong; 변절자 제페토=Geppetto;
+별모래 해변=Starsand Beach; 별무리 숲=Stardust Forest; 별빛 등대의 섬=Starlight Isle; 별빛의 노래=Song of Starlight;
+별이 지는 한밤의 숲=Gleaming Midnight Forest; 별자리 큰뱀=Great Celestial Serpent; 보레아 기사단=Borea Knights; 보레아 영지=Borea's Domain;
+보석 보관장=Jewelry Storage; 복수는 나의 것=Revenge Is Mine; 복수의 늑대들=The Wolves of Vengeance; 볼다이크 아샤날라 호=Voldis Ferry Ashanalla;
+볼다이크의 현자들=Sages of Voldis; 볼라르 섬=Volare Island; 봄의 노래=Song of Spring; 부둣가 창고=Warehouse; 부르는 소리 있도다=A Voice Calls;
+부서진 감시탑=Destroyed Watchtower; 부서진 결계의 땅=Land of Shattered Seal; 부서진 빙하의 섬=Glacier Isle; 부패의 일리아칸=Rotten Akkan;
+부패의 판데모니움=Corrupt Pandemonium; 부패한 군주의 판데모니움=Corrupt Lord's Pandemonium; 부활하는 카제로스=Resurrecting Kazeros;
+부활한 기억의 사원=Temple of Reconstructed Memory; 부활한 마수의 심장=Resurrected Demon Beast Lair;
+불안정한 선율의 공방=Unstable Melody Workshop; 불타는 레온하트=Prideholme on Fire; 불타는 이스테르=Burning Isteri;
+붉게 찢어진 고원=Torn Crimson Plateau; 붉은 남작 에디=Ed the Red; 붉은 달의 흔적=Red Moonshade; 붉은 모래 사막=Red Sand Desert;
+붉은 손 용병단 거주지=Redhand Mercenary Residence; 붉은고래 해적 소굴=Redfin Den; 붉은귀 도적단 아지트=Red-Eared Bandit Den;
+붉은안개 해적단 점거지=Red Mist Conquest; 붉은장막 투기장=Red Curtain Arena; 붐블링 아일랜드=Boombling Island; 붕괴하는 페트라니아=Collapsing Petrania;
+브레사 항구=Port Bresa; 브리아레오스=Brealeos; 블루홀 섬=Lagoon Island; 비누스 주둔지=Vinus Outpost; 비밀던전=Secret Dungeon;
+비밀스러운 연구실=Secret Laboratory; 비밀의 숲=Secret Forest; 비비안=Vivian; 비슈츠=Bishu; 비올레=Levi; 비웃는 세이튼=Sardonic Saydon;
+비키니 아일랜드=Aiwana Island; 비탄의 섬=Anguished Isle; 비통의 지배자 마우르그=Griefbringer Maurug; 비틀린 군주의 회랑=Hall of the Twisted Warlord;
+빌브린숲=Bilbrin Forest; 빌헬름=Wilhelm; 빙결의 극지=Polar Ice; 빙결의 레기오로스=Icy Legoros; 빙결의 성소=Sanctum of Frost;
+빙벽의 성지=Glacial Wall Sanctuary; 빛바랜 망각의 폐허=Faded Oblivion Ruins; 빛을 맞이하는 바훈투르=Balthorr Under the Starlight;
+빛을 맞이하는 실리안=Thirain Under the Starlight; 빛을 맞이하는 아제나=Azena Under the Starlight; 빛을 맞이하는 카단=Kadan Under the Starlight;
+빛의 생명체들=Creatures of Light; 빛이 드리운 정오의 숲=Bright Noon Forest; 뼈대있는 가문=Historic Family; 사교도 대제사장=Heretic High Priest;
+사라진 자들의 골짜기=Valley of the Lost; 사랑의 세레나데=Serenade of Love; 사령기지=Command Post; 사령술사의 근원=Necromancer's Origin;
+사령술사의 은신처=Necromancer's Hideout; 사령술의 대가=Master of Necromancy; 사령의 동굴=Foul Hollow;
+사무친 절규의 협곡=Valley of Piercing Screams; 사비에 협곡 요새=Xavier Valley Fortress; 사슬전쟁의 에스더=Sidereals in the Chain War;
+사슬전쟁의 종장=The Chain War's Final Battle; 사이더스의 은신처=Sidus's Hideout; 사이카=Zaika; 사일러스=Sylus; 사자탈=Lion Mask;
+사자탈과 함께 춤을=Lion Dance; 사트라=Satra; 사피라 동굴=Sapira Cave; 산맥의 틈새=Mountain Pass; 살란드 구릉지=Saland Hill;
+살아남은 자들의 밤=Night of the Survivors; 살아서 다시 보길 바란다=We'll Meet Again; 삶과 죽음의 경계=Bleak Edge; 새가 아닙니다=Not a Bird;
+새벽의 사제=Dawn Priest; 새벽이 내린 절벽=Dawning Cliff; 생명을 침식하는 유령선=Decaying Ghost Ship;
+생활 조합 시험장=Trade Skill Combo Testing Area; 서리감옥 고원=Iceblood Plateau; 서부의 혁명군=Western Revolutionary Army;
+서쪽 정원 안쪽=Inside the Western Garden; 서클사이드=Frostpeak Temple; 서클사이드의 문=Frostpeak Gate; 선택한 아만=Chosen Armen;
+선혈의 투기장 상급=Arena of Blood High; 선혈의 투기장 중급=Arena of Blood Medium; 선혈의 투기장 초급=Arena of Blood Low; 성장의 방=Training Area;
+성큼바위 숲=Skyreach Steppe; 세 우마르가 오리라=Three Umar Families; 세계의 방랑자=World Wanderer; 세리아=Seria; 세비엘=Seville;
+세우트 협곡=Seuht Valley; 세우트 협곡 최전선=Seuht Valley Front Line; 세월의 섬=Island of Time; 세이크리아의 사제=Sacrian Priest;
+세크메라 평원=Sekmera Plains; 세티노=Setino; 세티노의 천막=Setino Tent; 세헤라데=Zeherade; 소금거인=Salt Giant; 소년이여 신화가 되어라=A Legendary Boy;
+소란스러운 루테란 성=Noisy Luterra Castle; 소리의 숲=Melody Forest; 소멸한 세녹=Extinct Senok; 소용돌이 해역=Maelstrom Sea;
+속삭이는 작은 섬=Whispering Islet; 솔 그랑데=Sol Grande; 수령도사=Sir Valleylead; 수신 아포라스=Sea God Aporas; 수호자 에오로=Guardian Eolh;
+수호자 티르=Guardian Tir; 수호자 페오스=Guardian Peroth; 수호자의 봉우리=Guardian's Peak; 수호자의 안식처=Grave of the Guardian;
+술이 들어간다=Keep Drinking; 숨겨진 데런 거주지=Hidden Delain Residence; 숲의 미뉴에트=Forest's Minuet; 슈샤이어 에스파다 호=The Espada;
+슈테른 네리아=Stern Neria; 슈헤리트=Scherrit; 스노우팡 아일랜드=Snowpang Island; 스산한 어스름 골목=Cold Dusk Alley;
+스산한 타이예르 마을=Bleak Tarunian Village; 스산한 페누 동굴=Bleak Fenu Cave; 스텔라=Stella; 스피다 섬=Spida Island; 슬라임 아일랜드=Slime Island;
+습격당한 보레아=Assaulted Borea; 습격받은 델파이 현=Ambushed Delphi Township; 습격받은 레온하트=Prideholme under Attack;
+습격받은 엘리야베크=Eliyabeck Under Attack; 시계 광장=Clockwork Square; 시그나투스=Signatus; 시련의 회랑=Hall of Trials; 시릴라=Cirilla;
+시엔 여관=Sien Inn; 시이라=Siera; 시작되는 운명=Premier Destiny; 시작되는 축제의 노래=Festival Overture; 시작의 땅=Yorn's Cradle;
+시작의 샘=Spring of Beginning; 신들의 정원=Garden of the Gods; 신뢰의 아크 아스타=Ark of Trust Asta; 신수의 제단=Altar of the Beast;
+신월의 섬=Crescent Isle; 실페리온=Sylperion; 실험체 타르마쿰=Experimental Tarmakum; 심연의 군주 카제로스=Abyss Lord Kazeros;
+심연의 방랑자=Abyss Wanderer; 심연의 성채=Abyssal Fortress; 쌍떡잎 식물=Dicotyledon; 쏟아지는 번개의 땅=Land of Raining Lightning; 아그리스=Agris;
+아길로스의 꼬리=Aquilok's Tail; 아길로스의 머리=Aquilok's Head; 아나벨=Anabel; 아늑한 파후의 집=Pahu's Cozy House; 아드린느=Adrinne; 아드모스=Admos;
+아르고스=Argos; 아르노=Arno; 아르데타인 디히터 호=The Schreiber; 아르카디아=Alaric; 아르카디아의 성역=Alaric's Sanctuary; 아리안오브=Ereonnor;
+아만의 과거 속으로=Into Armen's Past; 아브렐슈드의 악몽=Brelshaza's Nightmare; 아비도스 주둔지=Abidos Garrison; 아비시나=Abyssina; 아슈타로테=Ashtarot;
+아이라의 눈=Aira's Oculus; 아이작=Isaac; 아이히만 박사=Bergstrom; 아이히만의 연구기지=Dr. Bergstrom's Laboratory; 아자란=Azaran; 아자키엘=Azakiel;
+아카샤 호수=Akasha Lake; 아카테스=Achates; 아크라시아 그랑프리=Arkesia Grand Prix; 아크라시아 오케스트라=Arkesian Orchestra;
+아크의 수호자 오셀=Ark Guardian Occel; 아트로포스=Atropos; 악몽을 떠도는 유령선=Nightmare Ghost Ship; 악몽의 게헤나=Nightmare Gehenna;
+악몽의 아브렐슈드=Nightmare Brelshaza; 악몽의 헬카서스=Nightmare Helkasirs; 안개의 섬=Island of Mist;
+안개의 성소 미스트라시아=Sanctum of Mist Mystracia; 안게모스 산 기슭=Ankumo Mountain; 안식의 묘원=Necropolis of Rest; 안토니오 주교=Bishop Antonio;
+알 수 없는 곳=Unknown Place; 알라케르=Alakkir; 알레그로=Allegro; 알레그로가 들려주는 이야기=Allegro's Tale; 알리페르=Alifer; 알베르토=Alberto;
+알비온=Albion; 알키오네=Alcaone; 알트아이젠=Alteisen; 알폰스 베디체=Alfonso Vediche; 앙케의 비밀 연구실=Anke's Secret Research Lab;
+애니츠 청운 호=The Clearcloud; 애니츠의 수호신=Anikka's Guardian; 약속의 언덕=Promise Hill; 얕은 바닷길=Tideshelf Path;
+어그러진 안개의 숲=Aberrant Mist Forest; 어금니의 강=Fang River; 어둠의 날=Day of Darkness; 어둠의 대지=Dark Lands; 어둠의 레기오로스=Dark Legoros;
+어둠의 바라트론=Dark Baratron; 어둠의 성채=Fortress of Darkness; 어둠의 주술=Dark Sorcery; 어둠의 카오스게이트=Dark Chaos Gate;
+어둠이 내려앉은 고원=Highlands of Subdued Darkness; 어린 아만=Young Armen; 어수선한 카다룸 제도=Troubled Cadarum Isles; 얼어붙은 바다=Frozen Sea;
+얼음 미로의 섬=Ice Maze Isle; 얼음과 불의 섬=Frostfire Island; 얼음나비 절벽=Icewing Heights; 업화의 궤멸자=Hellfire Annihilator;
+업화의 혈투사=Hellfire Warrior; 에드워드=Edward; 에라스모=Erasmo; 에라스모의 섬=Erasmo's Island; 에르제베트=Ezrebet; 에버그레이스의 둥지=Vairgrys's Nest;
+에스더 갈라투르=Galatur; 에스더 루테란=Luterra; 에스더 시엔=Sidereal Sien; 에스텔라=Astella; 에어가이츠=Verdantier; 에어가이츠 계획=Verdantier Plan;
+에이케르=Eikerr; 에페르니아=Ephernia; 엔비스카=Enviska; 엘네아드=Elnead; 엘네아드 대회의실=Elnead Meeting Chamber;
+엘네아드 수복전=The Restoration of Elnead; 엘레노아=Lenora; 엘리트 큐브=Elite Cube; 엘버하스틱=Alberhastic; 엘베리아의 기적=Elveria's Miracle;
+엘조윈의 그늘=Elzowin's Shade; 엘조윈의 선택=Elzowin's Choice; 여왕의 방=Queen's Chamber; 여왕의 정원=Queen's Garden;
+여우 사피아노=Sapiano the Fox; 역병 인도자=Plaguebringer; 역병군단 바르토=Plague Legion Varto; 역병의 인도자들=Plaguebringers;
+연의 결계=Yeon's Barrier; 연합군 사령부=Allied Forces Headquarters; 연합군 승전식=Allied Forces Site of Triumph;
+열대 과일농장=Tropical Fruit Orchard; 열리는 나르가의 문=Opening Narr's Door; 영겁의 감옥=Prison of Eternity; 영겁의 정수=Eternity Essence;
+영광의 벽=Glorious Wall; 영원의 노래=Song of Eternity; 영원의 아크 카양겔=Ark of Eternity Kayangel; 영원의 절벽=Eternal Cliff;
+영원한 빛의 요람=Eternal Cradle of Light; 영혼의 단짝=Soulmates; 영혼의 레퀴엠=Soulful Requiem; 영혼의 잎사귀=Soul Leaf;
+예지의 아크 아가톤=Ark of Prescience Agaton; 오늘도 퇴근은 글렀군=Can't Go Home Again; 오도리크=Ordorik; 오래된 예배당=East Oratory;
+오레하 프라바사=Oreha Preveza; 오레하의 악연=Oreha's Star-crossed Love; 오레하의 우물=Oreha's Well; 오렐다=Orelda; 오르비스 섬=Orvis Island;
+오만의 방주=Ark of Arrogance; 오백 년의 세월=Five Hundred Years; 오스피어=Osphere; 오염된 대지=Contaminated Land; 오즈혼 구릉지=Ozhorn Hill;
+오크 장로 질록=Gillock; 오픈을 축하하는 마리=Smiling Mari; 왕관을 쓴 자=Who Wears the Crown; 왕비를 찾습니다=Seeking the Queen;
+왕위를 물려받을 준비=Succession Plans; 왕의 기사 침실=King's Knight Bedroom; 왕의 침소=King's Chamber; 왜곡된 차원의 섬=Distorted Island;
+외로운 섬 오페르=Opher, the Lonely Island; 외로운 여왕의 은신처=Lonely Queen's Hideout; 요즈문드=Yozmund; 욕망의 비아키스=Covetous Vykas;
+욕망의 아타락시움=Ataraxium of Desire; 욕심에는 끝이 없다=Greed Without End; 욘 그라페인 호=The Seasmith; 용기의 노래=Song of Valor;
+용병 세이라=Mercenary Zeira; 용암 크로마니움=Lava Chromanium; 우거진 갈대의 섬=Lush Reed Island; 우레치는 절벽=Thundering Cliff;
+우레치는 폭풍의 탑=Thunderous Storm Tower; 우르누잔의 섬=Yornujan Island; 우르닐=Ur'nil; 우르르=Urr; 우리도 기억해줘=Remember Us;
+우마르 부조상=Umar Sculpture; 운다트=Undart; 운명의 고원=Destiny Plateau; 운명의 무게=Weight of Destiny; 울부짖는 늪지대=Wailing Swamp;
+울부짖는 천둥의 땅=Wailing Thunderlands; 울타리 밖=Outside the Fence; 울타리 안=Inside the Fence; 웅크린 늑대의 땅=The Wolflands;
+워터팡 아레나=Waterpop Arena; 워터풀 아일랜드=Waterpool Island; 원로원의 계략=The Senate's Plot; 월향도사=Madam Moonscent;
+웨이의 거처=Wei Residence; 위대한 기억의 노래=Song of Great Memories; 위대한 성=Great Castle; 위대한 성 네리아=Great Castle Neria;
+위쳐의 추적=Witcher's Tracking; 윌리윌리=Wili-Wili; 유디아 고대수로=Old Yudian Canal; 유랑민 회합장=Nomads' Meeting Place;
+유리연꽃 호수=Glass Lotus Lake; 유적 리엘바르=Rielvarr Ruins; 유적을 찾은 카단=Kadan, the Relic Finder; 유즈의 집=Yaruz's House; 유클리드=Euclid;
+유혹의 노래=Song of Temptation; 은빛물결 호수=Lake Shiverwave; 음산한 판잣집=Gloomy Shack;
+이그니스 대성당 지하성소=Ignis Cathedral Underground Sanctum; 이그렉시온=Igrexion; 이나스 절벽=Inath Cliff; 이름 없는 협곡=Nameless Valley;
+이름없는 영지=Nameless Territory; 이마르=Imar; 이별의 섬=Farewell Isle; 이스테르=Isteri; 이슬라 광산=Isla Mine; 이와르=Indar;
+인간으로 죽는다는 것=Death Approaches; 인간의 적은 인간=The Enemy of Humanity is Humankind; 인디고 섬=Indigo Island;
+잊혀진 땅 트루아=Trua, the Forgotten Land; 잊혀진 자들의 도시=Lost City; 잊힌 명예의 신전=Forgotten Temple of Honor; 자고라스 산=Mount Zagoras;
+자고라스 요새=Zagoras Fortress; 자베른=Javern; 자연의 정령들=Nature's Elementals; 자유의 섬=Freedom Isle; 자이언트 웜=Giant Worm; 자크라=Zakra;
+자크라와 사르타=Zakra and Sarta; 자하라=Jahara; 자히아=Jahia; 작은 행운의 섬=Little Luck Island;
+작전을 논의하는 연합군=Allied Forces Discussing Operations; 작전을 지휘하는 샨디=Mission Captain Shandi; 잔혹한 장난감 성=Cruel Toy Castle;
+잘못된 만남=A Mistaken Encounter; 잠식당한 슈테른=Shadowfallen Stern; 잠식된 크라테르사원=Eroded Sceptrum Temple; 잠식된 토트리치=Eroded Totrich;
+잠자는 노래의 섬=Lullaby Island; 잠재우는 대지의 가호=Sleeping Earth Protection; 재의 고원=Ashen Highland; 재의 큐브=Ashen Cube;
+적안회 사령기지=Redeye Command Post; 적의 결계=Jeok's Barrier; 전설의 네 장로=Four Legendary Elders; 전설의 대장간=Legendary Smithy;
+전설의 비밀 주점=Legendary Secret Tavern; 전운이 감도는 아비도스=Abidos Shrouded in Winds of War; 전장을 지배하는 아제나=Battle Commander Azena;
+전쟁 후에 남는 것=What's Left After a War; 전투 개미 둥지=Soldier Ant Nest; 절망의 늪=Swamp of Despair; 절망의 레키엘=Rekiel of Despair;
+절망의 카멘=Thaemine of Despair; 절벽 위 선로=Cliff Tracks; 점령전 고요한 안식의 섬=Siege of Tranquil Isle;
+점령전 그릇된 욕망의 섬=Siege of Death's Hold Island; 점령전 나루니 섬=Siege of Naruni Island; 점령전 메데이아=Siege of Medeia;
+점령전 볼라르 섬=Siege of Volare Island; 점령전 스노우팡 아일랜드=Siege of Snowpang Island; 점령전 슬라임 아일랜드=Siege of Slime Island;
+점령전 알트아이젠=Siege of Alteisen; 정령의 땅=Realm of Elementals; 제레온=Xereon; 제복 검은이빨=Uniformed Blackfang;
+조각난 선혈의 흉터=Fragmented Blood Scar; 조롱하는 쿠크=Mocking Kakul; 조용한 바위의 마을=Silent Boulder Village; 조화의 노래=Song of Harmony;
+조화의 방주=Ship of Harmony; 좋은 단백질 공급원=Good Source of Protein; 죄를 짊어진 유령선=Sinful Ghost Ship; 죄악의 동굴=Cave of Sin;
+죽음과 질서의 대지=Land of Death and Order; 죽음도 막지 못한 자=One Unclaimed by Death; 죽음의 종언을 기다리는 자들=Those Awaiting Death's End;
+죽음의 협곡=Oblivion Isle; 중갑 나크라세나=Armored Nacrasena; 지고의 섬=Sublime Isle; 지그문트=Sigmund; 지스브로이=Gesbroy; 지혜의 섬=Wisdom Isle;
+지혜의 아크 라디체=Ark of Wisdom Ratik; 지휘관 솔=Commander Sol; 진 매드닉=Madnick; 진리의 신전=Temple of Truth;
+진멸의 창=Spear of Annihilation; 진정한 복수=True Vengeance; 진화의 군주 카인=Lord of Evolution Krause;
+질병에 물든 유령선=Plague-Ridden Ghost Ship; 질병의 대지=Plague Lands; 질병의 첨탑=Plague Steeple; 질서의 요람=Cradle of Order;
+집행관 솔라스=Executor Solas; 짓밟힌 정원=Trampled Garden; 짙은 안개 능선=Foggy Ridge; 짙은 황혼의 프레테리아=Deep Twilight Praeteria;
+찢겨진 발탄=Torn Valtan; 참크리=Chamkuri; 창조의 아크 오르투스=Ark of Creation Ortuus; 창조의 알=Egg of Creation; 창천 대회장=Changhun Arena;
+창천 비무제=Changhun Tournament; 창천의 수호자=Guardian of Changhun; 책을 읽읍시다=Cherish Your Books; 천공의 노래=Song of the Heavens;
+천둥날개=Thunderwings; 천상의 하모니=Heavenly Harmony; 촌장의 집=Village Chief's Home; 총사령관 실리안=Supreme General Thirain;
+최고의 짝꿍=Best Partner; 최후의 날=Final Day; 추락한 긍지의 용광로=Forge of Fallen Pride; 추락한 태양=Falling Sun; 축제광장=Festival Plaza;
+축제를 즐기는 니나브=Nineveh enjoying the festival; 축제를 즐기는 사샤=Sasha enjoying the festival;
+축제를 즐기는 에르제베트=Ezrebet enjoying the festival; 춤추는 쿠크세이튼=Dancing Kakul-Saydon;
+칠흑의 숭배자 킬리네사=Killineza the Dark Worshipper; 침묵의 고리=Whirling Silence; 침묵의 회랑=Hall of Silence;
+침묵이 흐르는 밤=Night of Silence; 침묵이 흐르는 화장터=Silent Crematorium; 침묵하는 거인의 숲=Forest of Giants; 카단의 행방=Kadan's Whereabouts;
+카도건=Cadogan; 카드리=Cadri; 카마인의 주둔지=Kharmine's Lair; 카멘의 절망=Thaemine's Despair; 카바티안 왕국의 후예=Descendent of Encavia;
+카오스 던전=Chaos Dungeon; 카오스게이트 출몰지=Chaos Gate Site; 카오스게이트의 전조=Chaos Gate Sign; 카이슈르=Kaishur; 카이슈테르=Kaishuter;
+카인의 친위대=Krause's Personal Guard; 카제로스 님께 바칠 제물=Offering to Kazeros; 카제로스의 군단장=Kazeros's Legion Commanders;
+카트린느=Catherine; 칸다리아 네리아=Candaria Neria; 칸다리아 영지=Candaria Territory; 칼날바람 언덕=Bitterwind Hill; 칼도르=Kaldor; 칼라도세=Celedan;
+칼라자 마을=Kalaja; 칼리나리=Kalinar; 칼리나리 네리아=Kalinar Neria; 칼바서스=Calvasus; 칼벤투스=Calventus; 칼스 모론토=Cals Moronto;
+칼엘리고스=Caliligos; 칼테이야=Kaltaya; 칼트말루스=Kalmaris; 칼트헤르츠=Kalthertz; 케누아트 요새=Kenuart Fortress; 케이사르=Kaysarr; 코니코니=Coniconi;
+코일즈 숲 유적지=Kolsh Ruins; 코코리코=Cocorico; 쿠르잔 전선=Kurzan Front; 쿠르잔의 아사르=Assar of Kurzan; 쿠크세이튼의 비소=Kakul-Saydon's Arsenic;
+쿤겔라니움=Kungelanium; 쿵덕쿵 아일랜드=Drumbeat Island; 크누트=Knut; 크누트의 무덤=Knut's Grave; 크라그마의 사멸지=Kragma's Demise;
+크라잉스톰=Stormcry Grotto; 크라테르 사원=Temple of Sceptrum; 크라테르의 눈=Eye of Sceptrum; 크라테르의 심장=Heart of Sceptrum;
+크란테루스=Kranterus; 크로나 항구=Port Krona; 크로마니움=Chromanium; 크로커니스 해변=Croconys Seashore;
+크리스마스 눈꽃 사슴=Joytide Snowflake Reindeer; 크리스틴=Krissa; 클라우디아=Claudia; 클럽 아비뉴=Revelry Row; 키르케=Kirke; 키에사=Kiessa;
+키즈라=Kyzra; 키케라=Cicerra; 킬리언=Killian; 타나토스=Thanatos; 타냐 벤텀=Tanay; 타라코룸=Tarakolum; 타락한 불꽃=Corrupted Flame;
+타르고의 둥지=Targo's Nest; 타르밀라=Tarmila; 타르실라=Tarsila; 타무트=Tamut; 타워 오브 데스티니=Fortunespire; 타워 오브 쉐도우=Shadespire;
+타워 오브 페이트=Fatespire; 타이탈로스=Tytalos; 탄식의 길=Road of Lament; 탄식의 정원=Garden of Despair; 탈출의 노래=Song of Escape;
+태만의 바다=Sea of Indolence; 태양의 기사단=Solar Knights; 태양의 찬가=Hymn of the Sun; 태양의 회랑=Hall of the Sun;
+태초의 그림자 세이튼=Primal Shadow Saydon; 태초의 섬=Primal Island; 태초의 악몽=Primordial Nightmare; 태초의 조각=Creation Fragment;
+테르나크=Ternark; 토토마=Totoma; 토토실버 섬=Toto Silver Island; 토토이끼=Totoiki; 토토이크 몸 속=Tortoyk's Heart;
+토토이크 파라파라 크루즈=Tortoyk Parapara Cruise; 토토이크의 수호자=Guardian of Tortoyk; 토토피아=Totopia; 토트리치=Totrich;
+토트리치 시장=Totrich Market; 통솔자 루가루=Leader Lugaru; 트리스 메리골드=Triss Merigold; 트리시온 수련장=Trixion Training Grounds;
+트리시온의 기록=Trixion's Records; 트리시온의 노래=Song of Trixion; 티카티카 군락지=Tikatika Colony;
+파괴된 곤다르 감시탑=Destroyed Gondar Watchtower; 파괴된 제나일=Xeneela Ruins; 파괴된 혼돈의 성역=Destroyed Chaos Sanctuary;
+파괴자 루카스=Destroyer Lucas; 파르나 숲=Parna Forest; 파르메니온=Fermenion; 파르쿠나스=Perkunas; 파멸의 성채=Fortress of Destruction;
+파이어혼=Firehorn; 파푸니카 클레하노아이=Punika Kleanoi; 판다 푸푸=Panda Puppa; 판다 푸푸 섬=Panda Island; 패자의 검=Vanquisher; 페데리코=Jederico;
+페스나르 고원=Fesnar Highland; 페이튼 바루카스 호=Feiton Varukas; 페일린=Payla; 평온한 영지의 노래=Song of Hearth and Home; 폐기물 처리장=Junkyard;
+폐허가 된 고성=Ruined Castle; 폐허가 된 항구=Ruined Port; 포르투나=Fortuna; 포모나 섬=Fomona Island; 포이포이=Poipoi;
+폭주한 봉인지=Ruptured Seal Site; 폭풍사원=Storm Temple; 폭풍을 부르는 유령선=Tempest Ghost Ship; 폭풍의 베히모스=Behemoth of Storm;
+표류소녀 엠마=Stranded Temma; 푸른 바람의 섬=Azure Wind Island; 푸른 피의 모험가=Azure Hemetic Adventurer; 푸름 전사 브리뉴=Brinewt;
+프란 항구=Port Fran; 프레이야 아일랜드=Freja Island; 프레테리아=Praeteria; 프록시마=Proxima; 프롤로그의 인연=Ties to the Beginning;
+프리힐리아 마을 외곽=Prehilia Village Outskirts; 프리힐리아 평원=Prehilia Prairie; 플라티나의 주민들=Platina's People;
+플레체 갈락시아스 호=Pleccia Galaxias; 피어나는 화염의 가호=Frozen Wildfire Protection; 피에르=Piyer; 피엘라=Piela; 피요르긴=Fjorgin;
+피요르긴을 휘두르는 바훈투르=Balthorr, Wielder of Fjorgin; 필레니소스 산=Mount Phylantos; 하늘 고래=Sky Whale; 하늘을 비추는 사막=Desert of Sky;
+하르잘=Harzal; 하리야=Hariya; 하모니 섬=Harmony Island; 하셀링크=Cassleford; 하얀 늑대의 안식처=White Wolf's Haven; 하얀파도 섬=White Wave Island;
+하울로크=Halrock; 하이거=Haiger; 하이거의 저택=Haiger Manor; 하이비 집행관=Hybee Executioner; 하트비트 섬=Heartbeat Island;
+한밤중의 서커스=Midnight Circus; 한이 서린 여인=Vengeful Spirit; 할아버지의 연구실=Grandpa's Lab;
+함락된 사비에 협곡 요새=Fallen Xavier Valley Fortress; 항구도시 창천=Port City Changhun; 해무리 언덕=Sunbright Hill;
+해바라기 들판=Sunflower Fields; 해바라기의 섬=Sunflower Island; 해상 낙원 페이토=Peyto; 해저 동굴=Undersea Cave; 해적 소굴=Pirates' Den;
+해적 주둔지=Pirate Post; 해적마을 아틀라스=Atlas; 허상의 탑=Miragekeep; 헌신의 길=Dedicated Path; 헌신의 아크 카르타=Ark of Devotion Karta;
+헤스테라 정원=Hestera Garden; 헤아누=Heanu; 헬가이아=Helgaia; 현자 시험장=Sage Testing Area; 현자의 탑=Sage's Tower;
+호기심 천국=Heaven for the Curious; 호박당의 원한=The Harvesters' Grudge; 혹한의 안식처=Frost Haven; 혹한의 헬가이아=Frost Helgaia;
+혼돈의 권좌=Throne of Chaos; 혼돈의 균열=Chaos Rift; 혼돈의 사선=Chaos Line; 혼돈의 사이카=Chaotic Zaika; 혼돈의 상아탑=Ivory Tower of Chaos;
+혼돈의 요새=Fortress of Chaos; 혼돈의 자고라스 산=Chaos Mount Zagoras; 혼재의 추오=Chaotic Chuo; 홍염의 요호=Flame Fox Yoho;
+화신의 능선=Volcanic Ridge; 환각의 섬=Illusion Isle; 환상의 듀오=The Fantastic Duo; 환영 나비 섬=Phantomwing Island; 환영달=Illusion Moon;
+환영미로 칸=Illusion Maze of Kahn; 황금 열매 나무=Golden Trees; 황금물결 섬=Golden Wave Island; 황혼의 레퀴엠=Requiem of Twilight;
+황혼의 섬=Twilight Isle; 황혼의 언덕=Twilight Hill; 황혼의 연무=Twilight Mists; 황혼의 예배당=Twilight Chapel; 황혼이 지는 서고=Twilight Library;
+회상의 노래=Song of Reminiscence; 회상의 방=Memory Chamber; 회상의 섬=Reminiscence Isle; 회색망치 광산=Grayhammer Mine;
+후끈후끈 노천온천=Steaming Hot Spring; 휴양지 그라비스=Gravis; 흑야의 요호=Night Fox Yoho; 흑장미 교회당=Blackrose Chapel;
+흑장미 교회당 본당=Blackrose Chapel Hall; 흩어진 추억의 미로=placeholder; 희락의 성전 아타락시움=Ataraxium, Temple of Joy; 희망의 섬=Hope Island;
+희망의 아크 엘피스=Ark of Hope Elpon; 희생의 제단=Altar of Sacrifice; 히바이크=Hiebike; 히프노스의 눈=Hypnos's Eyes;
+힘찬 화염의 숨결=Spirited Flame's Breath
+"""
+for _h in (HABILIDADES + ";" + NOMBRES).replace("\n", " ").split(";"):
     _k, _, _v = _h.strip().partition("=")
     GLOSARIO.setdefault(_k, _v)
 # Los de una o dos sílabas coreanas solo valen a principio de palabra o tras un número (después
 # puede ir una partícula), y ninguno dentro de estas palabras corrientes.
 # Los espacios de dentro son opcionales: Whisper los pone a su manera.
 CORRIENTES = ("딜레이", "딜레마", "바드득", "무력감", "무력하", "버스트", "버스터", "성부장", "만개의", "알카리", "벨가모",
-              "노브랜드", "데카르트", "하브루타", "원한다", "죽습니", "트라이벌", "아브라함")
+              "노브랜드", "데카르트", "하브루타", "원한다", "죽습니", "트라이벌", "아브라함", "블레이크", "스카이", "스카우트",
+              "사이클링", "아드리", "화강암", "비기독", "절정기", "바드야", "딜로크")
+# También son palabras de la calle ("갈증" es sed; "초심", los comienzos): solo
+# cuentan si en la frase hay otro término que sea claramente del juego.
+DUDOSOS = set("""갈증 초심 절제 절정 포식 포식자 처단 처단자 난무 수라 야성 교감 회귀 만개 질풍 점화 환류 이슬비 슬비 광기 원한 만월 그믐 잔재 비기 오의
+상소 업화 심판자 신속 특화 버스 작열 광휘 성불 절구 역천 두동 진용 중수 체술 사시 고창 전분""".split())
 _SIN_ESPACIOS = {k.replace(" ", ""): v for k, v in GLOSARIO.items()}
 _TERMINOS = re.compile("|".join([*(re.escape(c) for c in CORRIENTES)] + [
     (r"(?<![^\W\d])" if len(k) < 3 and not "一" <= k[0] <= "鿿" else "") + r"\s?".join(map(re.escape, k.split()))
@@ -371,7 +663,9 @@ OPCIONES = {"temperature": 0.2, "top_p": 0.6, "top_k": 20, "repeat_penalty": 1.0
 
 
 def terminos(texto):
-    salen = dict.fromkeys(k for k in _TERMINOS.findall(texto) if "".join(k.split()) in _SIN_ESPACIOS)
+    salen = [k for k in dict.fromkeys(_TERMINOS.findall(texto)) if "".join(k.split()) in _SIN_ESPACIOS]
+    if all(k in DUDOSOS for k in salen) and len(salen) < 2:
+        return []
     return [f"{k} translates to {_SIN_ESPACIOS[''.join(k.split())]}" for k in salen]
 
 
@@ -460,20 +754,22 @@ def leer_en_voz_alta():
             emitir(estado="aviso", texto=f"Voz: {e!r}")
 
 
-def transcribir(whisper, audio, idioma):
+def transcribir(whisper, audio, idioma, pista=True):
     segmentos, _ = whisper.transcribe(
         audio, language=idioma, beam_size=1 if whisper.model.device == "cpu" else 3, condition_on_previous_text=False,
-        initial_prompt=PISTA[idioma], without_timestamps=True, temperature=0.0)
+        initial_prompt=PISTA[idioma] if pista else None, without_timestamps=True, temperature=0.0)
     partes = [s.text.strip() for s in segmentos
               if s.avg_logprob > -1.0 and s.compression_ratio < 2.4
               and not (s.no_speech_prob > 0.6 and s.avg_logprob < -0.6)]
     texto = " ".join(p for p in partes if p)
-    # Con ruido, Whisper a veces recita la pista ("카운터, 딜러."): dos o más
-    # palabras y todas de ahí no es alguien hablando.
     palabras = re.findall(r"\w+", texto)
-    eco = len(palabras) > 1 and all(p in PISTA[idioma] for p in palabras)
-    if any(f in texto for f in INVENTADAS) or eco or not palabras:
+    if any(f in texto for f in INVENTADAS) or not palabras:
         return ""
+    # Con ruido, Whisper a veces recita la pista ("카운터."). Si todo sale de ahí,
+    # se le vuelve a preguntar sin ella: si alguien lo dijo, lo repetirá.
+    if pista and all(p in PISTA[idioma] for p in palabras):
+        otra = transcribir(whisper, audio, idioma, pista=False)
+        return texto if any(p in otra for p in palabras) else ""
     return texto
 
 
