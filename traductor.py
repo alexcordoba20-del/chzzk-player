@@ -76,7 +76,7 @@ GLOSARIO = {
     "어빌리티 스톤": "Ability Stone", "보석": "gemas", "겁화": "Doomfire", "작열": "Blazing", "멸화": "Annihilation",
     "홍염": "Crimson Flame", "광휘": "Brilliant", "엘릭서": "elixir", "초월": "Transcendence", "아크 패시브": "Ark Passive",
     "아크패시브": "Ark Passive", "아크 그리드": "Ark Grid", "아크그리드": "Ark Grid", "젬": "Astrogem",
-    "생명의 숨결": "aliento de vida", "용암의 숨결": "Lava's Breath", "빙하의 숨결": "Glacier's Breath",
+    "생명의 숨결": "Life's Breath", "용암의 숨결": "Lava's Breath", "빙하의 숨결": "Glacier's Breath",
     "운명의 파편": "Destiny Shard", "운명의 돌파석": "Destiny Leapstone", "운명의 수호석": "Destiny Guardian Stone",
     "운명의 파괴석": "Destiny Destruction Stone", "아비도스": "Abidos", "에브니 큐브": "Ebony Cube", "할의 모래시계": "Haal's Hourglass",
     "실링": "plata", "페온": "Pheon", "세구빛": "Light of Salvation", "세상을 구하는 빛": "Light of Salvation",
@@ -173,6 +173,57 @@ GLOSARIO = {
     "익르둠": "Mordum Extreme", "나르둠": "Mordum Nightmare", "익카제": "Kazeros Extreme", "익제로스": "Kazeros Extreme",
     "카제나메": "Kazeros Nightmare", "카제": "Kazeros", "종익": "Final Day Extreme", "익스": "Extreme", "성불": "completado",
     "막주": "última semana", "라방": "directo", "로아온": "LOA ON", "로아": "Lost Ark", "로펙": "Lopec", "스마게": "Smilegate",
+    # Parte 2 (23 de diciembre de 2026): nombres de la versión global donde ya existen; el resto, traducidos
+    "동료": "compañero", "동료 시스템": "sistema de compañeros", "동료 모드": "modo compañeros", "동료 원정대": "Companion Roster",
+    "동료 패키지": "pack de compañeros", "동료 패키": "pack de compañeros", "전설 동료": "compañero legendario", "유물 동료": "compañero reliquia",
+    "동료 선택권": "vale de compañero a elegir",
+    "모험가 의뢰": "Adventurer Requests", "전투 의뢰": "encargo de combate", "퀘스트 의뢰": "encargo de misión", "의뢰": "encargo",
+    "모험가 연맹": "gremio de aventureros", "가프": "Guardian Frontier", "월드 보스": "World Boss", "월보": "World Boss", "에온": "Eon",
+    "길드 소집": "convocatoria del gremio", "황금 나침반": "Golden Compass",
+    "페이토 멤버스": "Peyto Members", "페이토 주화": "monedas de Peyto", "페이토": "Peyto", "토이피아": "Toypia", "토이페": "Toype",
+    "서바이벌 체스": "Survival Chess", "티카투카": "Tika Tuka", "별사탕": "caramelos estrella", "미스터리 구슬": "Mystery Marble", "로잘린": "Rosalyn",
+    "눈꽃 축제": "Festival del Copo de Nieve", "눈꽃 페스타": "Fiesta del Copo de Nieve", "핫타임": "Hot Time", "드롭스": "drops",
+    "보상 전투력": "Reward Combat Power", "최소 전투력": "poder de combate mínimo", "투력컷": "mínimo de poder de combate",
+    "스펙컷": "mínimo de equipo", "아크 부스터 플러스": "Ark Booster Plus", "앜부": "Ark Booster", "모험 상단": "caravana de aventureros",
+    "장비 연마": "Refining", "연마 효과": "efecto de Refining", "연마": "Refining", "효과 변환": "cambio de efecto", "조율석": "tuning stone",
+    "번뜩임": "destello (efecto al máximo)", "마력 주입 주문서": "Magick Infusion Scroll", "주입 주문서": "Magick Infusion Scroll",
+    "마력 주입": "Magick Infusion", "마력핵": "Magick Core", "마력 제어기": "Magick Controller", "마력 변성": "cambio de efecto mágico",
+    "위상 단계": "rango de infusión", "위상작": "subir el rango de infusión", "위상": "rango de infusión",
+    "완갑": "Vambraces", "견갑": "Shoulders", "허리띠": "Belt", "성물": "Halidom", "인장": "Sigil", "보구": "artefactos (Halidom y Sigil)",
+    "생명의 파괴석": "Destruction Stone of Life", "생명의 수호석": "Guardian Stone of Life", "루멘테르": "Lumenter", "장인의 기운": "Artisan's Energy",
+    "이관": "transferencia", "귀속 골드": "oro vinculado", "거래 가능": "comerciable",
+    "기량": "Prowess", "공격 증폭력": "amplificación de ataque", "극대화": "Maximization", "숙련도": "proficiency", "스킬 위력": "poder de habilidad",
+    "스킬 피해": "daño de habilidad", "가호": "Blessing", "성흔": "Stigma", "최소 피해량": "daño mínimo", "최대 피해량": "daño máximo",
+    "일반 속성": "atributo normal", "대표 효과": "efecto representativo", "각인 비법서": "Engraving Manual", "각인 슬롯": "hueco de grabado",
+    "성휘의 보석": "Radiant Gem", "성휘": "Radiant", "광휘의 보석": "Brilliant Gem", "원정대 보석": "gemas del roster", "고대 코어": "núcleo antiguo",
+    "고코선": "cofre de núcleo antiguo a elegir",
+    "파티 모드": "modo grupo", "싱글 모드": "modo solo", "매칭 모드": "modo emparejamiento", "마스터 난이도": "dificultad Master",
+    "벨가 마스터": "Belgardin Master", "세르카 마스터": "Serca Master", "벨하": "Belgardin Hard", "벨가노말": "Belgardin Normal",
+    "벨가하드": "Belgardin Hard", "지평": "Horizon Cathedral", "그림자 레이드": "Shadow Raid", "샤르니에": "Charnier", "엔드 콘텐츠": "contenido final",
+    "골드 획득 캐릭터": "personaje que gana oro", "칼엘": "Caliligos", "더 퍼스트": "The First", "더퍼": "The First", "종언의 잔영": "Eco del Final",
+    "신성제국 세이크리아": "Sacred Empire Sacria", "신성제국": "Sacred Empire", "신들의 전쟁": "War of the Gods", "진멸의 주인": "Señor de la Aniquilación",
+    "길이 되는 빛": "The Light That Shows the Way", "라사모아": "Rasamoa", "바체레노": "Bachereno", "클로리안": "Clorian", "유즈": "Yaruz",
+    "황혼의 사제": "Sacerdote del Crepúsculo", "황혼의 주교": "Obispo del Crepúsculo", "그늘진 처리장": "Shaded Disposal Site",
+    "태존자": "los que existen desde el principio", "할족": "tribu Haal", "카다룸 제도": "Cadarum", "카다룸": "Cadarum",
+    "알데바란의 바다": "Sea of Aldebaran", "알데바란": "Aldebaran", "골드러시 아일랜드": "Gold Rush Island", "골드러시": "Gold Rush Island",
+    "니헬타로프의 그늘": "Shade of Niheltalop", "니헬타로프": "Niheltalop", "아누스의 보물섬": "Anoos's Treasure Island", "트라이얼 아일랜드": "Trial Island",
+    "트위스터 섬": "Twister Island", "너울 섬": "isla Neoul", "도어도르": "Doordor", "무병장수 온천도": "isla termal de la Longevidad", "베렌타": "Berenta",
+    "볼트라크": "Voltrak", "블랙킵": "Blackkeep", "페스티아": "Festia", "페르마타": "Fermata", "바다 낚시": "pesca en el mar", "황금어장": "caladero dorado",
+    "미끼": "cebo", "월척": "pez récord", "모험의 서": "Adventurer's Tome",
+    "셀레스티얼 보우": "Celestial Bow", "퀘이사 프로토콜": "Quasar Protocol", "퀘이사 시프트": "Quasar Shift", "궁니르": "Gungnir", "애로우 슬램": "Arrow Slam",
+    "퓨실레이드": "Fusillade", "트라이 벡터": "Tri Vector", "스텔라 트레이스": "Stella Trace", "이그니션 드로우": "Ignition Draw", "크로스컷": "Crosscut",
+    "체이싱 볼트": "Chasing Bolt", "볼트 스톰": "Bolt Storm", "롤링 스파이럴": "Rolling Spiral", "레조넌스 볼트": "Resonance Bolt",
+    "디바이드 스톰": "Divide Storm", "블리츠 샷": "Blitz Shot", "피어싱 게일": "Piercing Gale", "백스텝 스캐터": "Backstep Scatter", "오버드로우": "Overdraw",
+    "리포지셔닝": "Repositioning", "솔라 에너지": "Solar Energy", "포톤 애로우": "Photon Arrow", "실버 게이지": "Silver Gauge", "드로우 스킬": "habilidad Draw",
+    "신궁": "Tracer Divine Archer", "포톤 리피터": "Photon Repeater", "광자 가속": "Photon Acceleration", "오로라 아처": "Aurora Archer",
+    "스트릿 헌트리스": "Street Huntress", "무명의 사수": "Nameless Shooter",
+    "임점": "mantenimiento de emergencia", "임시점검": "mantenimiento de emergencia", "순단": "microcorte de conexión",
+    "직각": "grabado de clase", "직변권": "vale de cambio de clase", "직변": "cambio de clase", "점핑권": "Powerpass",
+    "점핑": "subida directa de nivel", "지식전수": "Knowledge Transfer", "모코코 베이스캠프": "Mokoko Base Camp", "모베캠": "Mokoko Base Camp",
+    "모배캠": "Mokoko Base Camp", "모캠": "Mokoko Base Camp", "압타": "skin de avatar", "전압": "avatar legendario", "드레드": "Dreadful Roar",
+    "곰수사": "Wildsoul oso", "원트원클": "pasarlo a la primera", "입꾹닫": "callarse como si nada", "적반하장": "encararse teniendo la culpa",
+    "다캐릭": "muchos personajes", "뇌빼기": "sin pensar", "컨닝페이퍼": "chuleta", "이병탁": "Lee Byeong-tak", "병탁": "Byeong-tak (el director)",
+    "전재학": "Jeon Jae-hak", "딸깍": "hacerlo de un clic", "허수아비 배율": "multiplicador en el muñeco", "신캐": "clase nueva", "깼어": "pasarse la raid", "깼다": "pasarse la raid", "깼네": "pasarse la raid", "가챠": "gacha", "가차": "gacha", "아만": "Armen", "아크": "Ark",
     # Chino
     "反击": "counter", "破防": "romper defensa", "爆发": "burst", "辅助": "support", "输出": "DPS", "副本": "raid",
 }
@@ -558,11 +609,12 @@ for _h in (HABILIDADES + ";" + NOMBRES).replace("\n", " ").split(";"):
 # Los espacios de dentro son opcionales: Whisper los pone a su manera.
 CORRIENTES = ("딜레이", "딜레마", "바드득", "무력감", "무력하", "버스트", "버스터", "성부장", "만개의", "알카리", "벨가모",
               "노브랜드", "데카르트", "하브루타", "원한다", "죽습니", "트라이벌", "아브라함", "블레이크", "스카이", "스카우트",
-              "사이클링", "아드리", "화강암", "비기독", "절정기", "바드야", "딜로크")
+              "사이클링", "아드리", "화강암", "비기독", "절정기", "아크로바", "아크릴", "가차없", "바드야", "딜로크")
 # También son palabras de la calle ("갈증" es sed; "초심", los comienzos): solo
 # cuentan si en la frase hay otro término que sea claramente del juego.
 DUDOSOS = set("""갈증 초심 절제 절정 포식 포식자 처단 처단자 난무 수라 야성 교감 회귀 만개 질풍 점화 환류 이슬비 슬비 광기 원한 만월 그믐 잔재 비기 오의
-상소 업화 심판자 신속 특화 버스 작열 광휘 성불 절구 역천 두동 진용 중수 체술 사시 고창 전분""".split())
+상소 업화 심판자 신속 특화 버스 작열 광휘 성불 절구 역천 두동 진용 중수 체술 사시 고창 전분
+동료 의뢰 연마 위상 성물 인장 보구 허리띠 기량 극대화 숙련도 가호 성흔 이관 유즈 에온 월보 지평 미끼 월척 직각 전압 압타 신궁 드레드 깼어 깼다 깼네 점핑 황혼의주교 크로스컷 페르마타 적반하장""".split())
 _SIN_ESPACIOS = {k.replace(" ", ""): v for k, v in GLOSARIO.items()}
 _TERMINOS = re.compile("|".join([*(re.escape(c) for c in CORRIENTES)] + [
     (r"(?<![^\W\d])" if len(k) < 3 and not "一" <= k[0] <= "鿿" else "") + r"\s?".join(map(re.escape, k.split()))
